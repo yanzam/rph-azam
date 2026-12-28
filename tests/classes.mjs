@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 const b=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
 const p=await b.newPage({viewport:{width:1440,height:1000}});const errors=[];p.on('pageerror',e=>errors.push(e.message));
-await p.goto('http://127.0.0.1:5173');await p.locator('.paper-demo svg').waitFor();
+await p.goto('http://127.0.0.1:5173');await p.locator('.paper-demo svg').waitFor({state:'attached'});
 await p.screenshot({path:'tmp/tests/turquoise-home.png',fullPage:true});
 await p.locator('a[href="#classes"]').click();
 await p.locator('#class-form [name="name"]').fill('1 Amanah');await p.locator('#class-form [name="students"]').fill('28');await p.locator('#class-form button[type="submit"],#class-form button:not([type])').click();

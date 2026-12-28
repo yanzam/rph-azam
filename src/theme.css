@@ -13,3 +13,17 @@ th{background:#edf8f6;color:#4f7b7e}td{border-color:#e2f0ed}.day-block{backgroun
 .class-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.class-card{border:1px solid #cce9e3;background:linear-gradient(135deg,#f5fdfb,#eaf8f5);border-radius:16px;padding:21px;min-width:0}.class-card h3{font-size:24px;margin:13px 0 6px;overflow-wrap:anywhere}.class-card p{font-size:12px;color:#5c7f82}.class-symbol{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#ccefe8;color:#14828a}.class-card .actions{margin-top:18px}.class-card .btn{font-size:12px}
 }
 @media screen and (max-width:650px){.sidebar nav{min-width:530px}.sidebar{background:#fff}.nav-item{font-size:9px;border-radius:0}.nav-item.active{background:#e6f7f2}.hero h2{font-size:27px}.hero-copy{padding:25px}.hero{border-radius:20px}.class-grid{gap:10px}.class-card{padding:15px}.class-card h3{font-size:21px}.class-card .actions{gap:6px}.class-card .btn{padding:8px 10px;font-size:11px}h1{font-size:27px}}
+@media screen{
+.azam-logo{width:44px;height:44px;border-radius:14px;box-shadow:0 3px 10px #06616a26;flex:none}
+.welcome{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;margin-bottom:22px;background:radial-gradient(circle at 77% 65%,#ffffffb5,transparent 35%),linear-gradient(135deg,#e3faf6,#aaeae3 70%,#85d7da);border:1px solid #fff;box-shadow:0 9px 28px #067d8617}
+.greeting{padding:34px 4.5%;position:relative;z-index:1;width:60%}
+.week-label{display:inline-block;background:#ffffffbb;color:#0a747a;letter-spacing:1.5px;font-weight:700;padding:7px 11px;border-radius:9px;font-size:11px}
+.greeting h1{font-size:clamp(25px,3vw,39px);line-height:1.17;margin:17px 0 10px;color:#085c65}
+.greeting p{font-size:14px;color:#2b686d;margin:6px 0}.greeting .progress-text{font-weight:700;margin-bottom:20px}
+.azam-portrait{position:absolute;right:6%;bottom:-2%;height:99%;max-width:42%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 14px #1d67702e);mask-image:linear-gradient(black 85%,transparent)}
+.sample-card summary{cursor:pointer;font-weight:600;color:#116970}.sample-card .paper-demo{margin:20px auto 0;width:min(77mm,100%)}.sample-card .paper-demo svg{width:100%;height:auto}
+}
+@media screen and (max-width:650px){
+.mobile-brand .azam-logo{width:32px;height:32px;border-radius:9px;vertical-align:middle;margin-right:8px}
+.greeting{padding:20px 14px;width:100%}.greeting h1{font-size:clamp(18px,5.5vw,27px)}.greeting p{font-size:11px}.week-label{font-size:9px}.azam-portrait{right:-5%;max-width:48%;bottom:0}.greeting .btn{padding:10px;font-size:11px}
+}

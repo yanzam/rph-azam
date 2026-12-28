@@ -6,7 +6,7 @@ const browser=await chromium.launch({headless:true,executablePath:'C:/Program Fi
 const page=await browser.newPage({viewport:{width:1440,height:1100},acceptDownloads:true});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto('http://127.0.0.1:5173');
-await page.locator('.paper-demo svg').waitFor();
+await page.locator('.paper-demo svg').waitFor({state:'attached'});
 await page.screenshot({path:'tmp/tests/home-desktop.png',fullPage:true});
 await page.locator('a[href="#generate"]').first().click();
 await page.locator('[data-action="generate-week"]').click();
