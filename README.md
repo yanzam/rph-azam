@@ -1,0 +1,38 @@
+# RPH Azam
+
+Aplikasi RPH untuk Sains Tingkatan 1 dan 3, Matematik Tingkatan 1 dan Sejarah Tingkatan 2. Menggunakan jadual serta RPT MTAQ 2027 yang diberikan oleh pemilik.
+
+## Penggunaan
+
+1. Semak **Jadual Mengajar** dan **Takwim 2027**.
+2. Pilih minggu pada **Jana RPH**. Jana satu sesi, satu hari atau seminggu.
+3. Buka draf, pilih SP daripada RPT, semak nombor SK/SP, aktiviti dan impak.
+4. Pastikan semua teks muat, kemudian **Tandakan lengkap**.
+5. Muat turun PDF atau pilih beberapa rekod untuk cetakan A4.
+
+Petak cetakan **77 mm lebar × 72 mm tinggi termasuk kepala 5 mm**. Baki 67 mm dibahagi kepada 14 baris: 3 topik/SK, 5 objektif/SP, 4 aktiviti dan 2 impak. Cetak pada skala **100% / Actual size**, tanpa Fit to page. Label kategori di sebelah kiri buku tidak termasuk dalam petak tampalan. Tarikh dicetak di luar petak untuk pengecaman.
+
+Ayat impak lalai: `__ daripada 31 pelajar dapat mencapai objektif pembelajaran.` Bilangan pelajar boleh diubah mengikut kelas.
+
+## Data dan sandaran
+
+Semua rekod, jadual dan tetapan disimpan dalam `localStorage` pelayar (`rph-azam-v1`). Tiada muat naik Google Drive atau rekod RPH ke GitHub. Eksport/import JSON dalam **Tetapan** untuk sandaran atau pertukaran peranti. Import mengesahkan format dan memuat turun salinan sebelum menggantikan data. Fail PDF boleh dimuat turun semula daripada rekod pada peranti yang sama.
+
+Data kurikulum dalam `src/data/rpt.json` ditranskripsi secara automatik daripada empat DOCX asal; 48 minggu setiap subjek, 327 entri SP termasuk entri sambungan. Teks SP ialah **ringkasan dalam RPT**, bukan dakwaan petikan penuh DSKP. Kod gabungan seperti `1.2.7–1.2.8` dikekalkan. Bagi Sejarah, kod SK diperoleh daripada induk kod SP; nombor subtopik buku tidak dianggap kod SK dan tajuk SK rasmi tidak direka. Acara dalam `src/calendar.js` disemak dengan imej takwim YIK 2027. Peperiksaan calon tertentu ialah catatan sahaja.
+
+Penjanaan memilih SP pertama sebagai cadangan draf; ia tidak mendakwa semua SP minggu itu telah diajar. Guru memilih SP mengikut kemajuan sebenar. Draf yang terlalu panjang tidak boleh ditandakan lengkap atau dicetak; tiada teks dipotong secara senyap dalam PDF.
+
+## Pembangunan dan penerbitan
+
+```sh
+npm ci
+npm test
+npm run dev
+npm run build
+```
+
+Binaan statik berada dalam `docs/`, dengan laluan relatif sesuai untuk `https://yanzam.github.io/rph-azam/`. Dalam GitHub Settings → Pages, pilih **Deploy from a branch → main → /docs**. Selepas perubahan, jalankan binaan semula dan commit `docs/` bersama sumber.
+
+Untuk mengekstrak semula RPT, letakkan DOCX asal dalam folder `RPT MTAQ/` dan jalankan `python scripts/extract_rpt.py`. Dokumen asal, gambar rujukan, data ujian dan sandaran peribadi tidak diterbitkan.
+
+Fon Noto Sans disertakan di bawah SIL Open Font License; lihat `public/fonts/OFL.txt`. Antara muka mengambil aliran kerja RPH Ustazah Azyan sebagai rujukan, dengan aplikasi cetakan tempatan yang berasingan.
