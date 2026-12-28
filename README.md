@@ -4,9 +4,9 @@ Aplikasi RPH untuk Sains Tingkatan 1 dan 3, Matematik Tingkatan 1 dan Sejarah Ti
 
 ## Penggunaan
 
-1. Semak **Jadual Mengajar** dan **Takwim 2027**.
+1. Semak **Kelas & Jadual Mengajar** dan **Takwim 2027**.
 2. Pilih minggu pada **Jana RPH**. Jana satu sesi, satu hari atau seminggu.
-3. Buka draf, pilih SP daripada RPT, semak nombor SK/SP, aktiviti dan impak.
+3. Buka draf, pilih SP mengikut SK, topik/subtopik atau minggu RPT. Pilihan SK/topik merangkumi seluruh RPT subjek. Pilih aktiviti daripada senarai atau taip sendiri, kemudian semak nombor SK/SP, aktiviti dan impak.
 4. Pastikan semua teks muat, kemudian **Tandakan lengkap**.
 5. Muat turun PDF atau pilih beberapa rekod untuk cetakan A4.
 
@@ -39,4 +39,8 @@ Fon Noto Sans disertakan di bawah SIL Open Font License; lihat `public/fonts/OFL
 
 ## Pengurusan kelas
 
-Menu **Kelas** membolehkan tambah, sunting nama/bilangan pelajar dan padam kelas. Nama yang ditukar dikemas kini dalam jadual; rekod RPH lama kekal. Kelas yang masih mempunyai sesi jadual perlu dikeluarkan daripada jadual sebelum dipadam. Pilihan kelas tersedia dalam borang jadual dan RPH. Tema turquoise menggunakan kad pastel dan butang bergradasi berpandukan gaya RPH Ustazah Azyan; format cetakan kekal.
+Menu **Kelas & Jadual Mengajar** membolehkan tambah, sunting nama/bilangan pelajar dan padam kelas. Nama yang ditukar dikemas kini dalam jadual; rekod RPH lama kekal. Kelas yang masih mempunyai sesi jadual perlu dikeluarkan daripada jadual sebelum dipadam. Pilihan kelas tersedia dalam borang jadual dan RPH. Tema turquoise menggunakan kad pastel dan butang bergradasi berpandukan gaya RPH Ustazah Azyan; format cetakan kekal.
+
+
+
+Pilihan SP merentas minggu dikekalkan ketika menukar penapis, tanpa mengubah tarikh sesi. Aktiviti yang dipilih ditambah ke teks secara berurutan; set cadangan menggantikan teks aktiviti. Semua medan kekal boleh disunting. Menu di telefon mempunyai pautan utama dan menu Lagi untuk pengurusan. Pautan lama #classes terus membuka halaman gabungan.

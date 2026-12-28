@@ -27,3 +27,118 @@ th{background:#edf8f6;color:#4f7b7e}td{border-color:#e2f0ed}.day-block{backgroun
 .mobile-brand .azam-logo{width:32px;height:32px;border-radius:9px;vertical-align:middle;margin-right:8px}
 .greeting{padding:20px 14px;width:100%}.greeting h1{font-size:clamp(18px,5.5vw,27px)}.greeting p{font-size:11px}.week-label{font-size:9px}.azam-portrait{right:-5%;max-width:48%;bottom:0}.greeting .btn{padding:10px;font-size:11px}
 }
+
+
+/* Navigation and selection tools — screen only; printed RPH dimensions are unchanged. */
+@media screen {
+.sidebar{width:248px;padding:24px 16px 18px;background:#fff;border-right:1px solid #dcece9}
+.workspace{margin-left:248px}
+.brand{gap:11px;margin:0 5px 32px;font-size:23px}
+.brand small{font-size:7px;letter-spacing:1.05px}
+.sidebar nav{display:flex;flex-direction:column;gap:0}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#63878a;margin:4px 12px 8px}
+.nav-secondary{margin-top:22px;padding-top:17px;border-top:1px solid #e3efed}
+.nav-item{padding:10px 11px;gap:11px;margin:4px 0;font-size:13px;font-weight:600;line-height:1.35;border-radius:11px;min-height:48px;color:#44666b}
+.nav-icon{display:grid;place-items:center;flex:none;width:31px;height:31px;background:#f0f7f5;border-radius:9px;color:#337d80}
+.nav-item svg{width:19px;height:19px}
+.nav-item.active{background:#ddf5ef;color:#116a66;box-shadow:inset 0 0 0 1px #bfeae0}
+.nav-item.active::before{display:none}
+.nav-item.active .nav-icon{background:#c6ebe1;color:#086d70}
+.nav-item.nav-create{background:linear-gradient(120deg,#178f90,#087780);color:white;box-shadow:0 5px 14px #0d817b26}
+.nav-item.nav-create .nav-icon{background:#ffffff25;color:white}
+.nav-item.nav-create:hover{background:#08747b}
+.nav-item.nav-create.active{box-shadow:0 0 0 3px #c8ebe5,0 5px 14px #0d817b26}
+.nav-short,.mobile-more{display:none}
+.profile{margin-top:auto;padding:17px 5px 2px;gap:10px}
+.profile .avatar{width:38px;height:38px}
+.profile strong{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.profile small{font-size:10px}
+.management-section{scroll-margin-top:80px;margin-top:24px}
+.management-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}
+.management-heading h2{font-size:21px;margin:0}
+.management-section .schedule-layout{grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr)}
+.management-section .class-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.management-section .class-card{padding:14px;overflow-wrap:anywhere}
+.management-section .class-card h3{font-size:20px;margin:9px 0 3px}
+.management-section .class-card p{font-size:11px;line-height:1.55}
+.management-section .class-card .actions{gap:5px;margin-top:12px}
+.management-section .class-card .btn{font-size:11px;padding:8px}
+.management-section .class-symbol{height:32px;width:32px}
+#class-form,#slot-form{scroll-margin-top:80px}
+.management-section .schedule-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.management-section .schedule-slot{padding:9px 7px}
+.management-section .schedule-day h3{font-size:12px}
+.choice-tabs{display:flex;gap:4px;background:#edf5f3;border-radius:13px;padding:5px;margin:12px 0 17px}
+.choice-tabs button{flex:1;min-height:40px;border:1px solid transparent;border-radius:9px;background:transparent;color:#55797c;font-size:12px;font-weight:700;cursor:pointer;padding:8px 5px}
+.choice-tabs button.chosen{background:#fff;color:#087b80;box-shadow:0 2px 8px #24545012;border-color:#d0e6e2}
+.picker-panel .section-head .hint{margin:4px 0 0}
+.picker-panel .section-head h2{margin:0}
+.picked-box{padding:12px;background:#f4faf8;border:1px solid #d8ebe6;border-radius:12px;margin:14px 0}
+.picked-box .section-head{margin:0 0 8px;align-items:center}
+.picked-box strong{font-size:12px}
+.picked-box .text-btn{padding:4px;font-size:11px}
+.picked-chips{display:flex;flex-wrap:wrap;gap:6px}
+.picked-chip{background:white;border:1px solid #b8e2d8;border-radius:8px;color:#146f72;padding:6px 9px;cursor:pointer;font-size:11px;font-weight:700}
+.picked-chip small{font-size:10px;display:inline;color:#5c8584;margin:0 3px}
+.picker-panel .standards-list{max-height:380px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:3px}
+.picker-panel .standard-option{font-size:13px;align-items:flex-start;line-height:1.5;padding:12px}
+.picker-panel .standard-option input{margin-top:4px;flex:none;accent-color:#087f86}
+.picker-panel .standard-option b{display:block;margin-bottom:4px}
+.picker-panel .standard-option small{margin-left:8px;font-size:10px;display:inline}
+.activity-picker{padding:13px;background:#f2faf8;border:1px solid #d9ebe7;border-radius:12px;margin:-4px 0 19px}
+.activity-picker .actions{margin-top:10px}
+.activity-picker .hint{margin:8px 0 0}
+.activity-picker label{font-size:12px;font-weight:700}
+}
+@media screen and (min-width:651px) and (max-width:1150px){
+ .sidebar{width:215px;padding:22px 12px 18px}.workspace{margin-left:215px}.brand{font-size:21px}
+ .nav-item{font-size:12px;gap:8px;padding:9px}.nav-icon{width:27px;height:27px}
+ .management-section .schedule-layout{grid-template-columns:1fr}
+}
+@media screen and (min-width:651px) and (max-width:900px){
+ .sidebar{width:190px}.workspace{margin-left:190px}
+ .brand{font-size:18px;gap:7px}.brand small{font-size:6px}
+ .azam-logo{width:37px;height:37px}
+ .nav-item{font-size:11px}
+}
+@media screen and (max-width:650px){
+ .sidebar{position:fixed;bottom:0;top:auto;left:0;right:0;width:100%;height:calc(72px + env(safe-area-inset-bottom,0px));padding:0 9px env(safe-area-inset-bottom,0px);border-top:1px solid #d7e9e5;border-right:0;overflow:visible;box-shadow:0 -5px 24px #24575012}
+ .workspace{margin-left:0}
+ .sidebar nav{display:flex;flex-direction:row;align-items:stretch;min-width:0;height:100%;gap:0}
+ .nav-primary{display:flex;flex:3;min-width:0}
+ .nav-primary .nav-item,.mobile-more{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;align-items:center;margin:5px 1px;gap:2px;padding:3px 2px;border:0;border-radius:12px;font-size:10px;line-height:1.35}
+ .nav-text{display:none}.nav-short{display:block}
+ .nav-primary .nav-icon,.mobile-more .nav-icon{width:32px;height:32px;border-radius:10px}
+ .nav-primary .nav-item.nav-create{margin:5px 3px}
+ .mobile-more{background:transparent;color:#466c6d;font-weight:700}
+ .sidebar .nav-secondary{display:none;position:absolute;bottom:calc(78px + env(safe-area-inset-bottom,0px));left:12px;right:12px;margin:0;background:#fff;border:1px solid #d8ebe6;border-radius:18px;padding:12px;box-shadow:0 10px 40px #12464435}
+ .sidebar.menu-open .nav-secondary{display:block}
+ .sidebar .nav-secondary .nav-label{display:block;margin:4px 8px 8px}
+ .nav-secondary .nav-item{flex-direction:row;justify-content:flex-start;font-size:13px;margin:4px 0;padding:8px 10px;gap:10px;min-height:46px}
+ .nav-secondary .nav-text{display:block}.nav-secondary .nav-short{display:none}
+ .sidebar .profile,.sidebar .brand{display:none}
+ .app-footer{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+ #toast{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+ .management-section .schedule-layout{grid-template-columns:1fr}
+ .management-section .class-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .management-section .schedule-grid{grid-template-columns:1fr;gap:13px}
+ .management-section .schedule-day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .management-section .schedule-day h3{grid-column:1/-1;margin:0;font-size:13px}
+ .management-section .schedule-slot{padding:10px;text-align:left;margin:0}
+ .management-section .schedule-slot small,.management-section .schedule-slot span{font-size:10px}
+ .management-section .schedule-slot strong{font-size:19px}
+ .management-heading h2{font-size:19px}
+ .picker-panel .standard-option{font-size:12px}
+ .picker-panel .standards-list{max-height:360px}
+ .editor-layout .preview-sidebar{grid-row:auto}
+ .editor-fields .panel{min-width:0}
+ .choice-tabs button{min-height:42px}
+}
+
+@media screen{
+ .management-section .schedule-layout{align-items:start}
+ .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+}
+@media screen and (max-width:650px){
+ body:has(.sidebar.menu-open) #toast{bottom:calc(355px + env(safe-area-inset-bottom,0px))}
+}

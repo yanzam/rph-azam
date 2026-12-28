@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 await mkdir('tmp/tests',{recursive:true});
-const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
 const page=await browser.newPage({viewport:{width:1440,height:1100},acceptDownloads:true});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto('http://127.0.0.1:5173');
@@ -31,6 +31,7 @@ assert.equal(await page.locator('#save-indicator .complete').count(),0);
 await page.locator('[data-field="activity"]').fill('1. Penerangan dan soal jawab.\n2. Latihan pengukuhan.');
 await page.locator('[data-action="complete"]').click();
 await page.locator('a[href="#records"]').first().click();
+await page.locator('tbody tr').first().waitFor();
 assert.equal(await page.locator('tbody tr').count(),8);
 await page.reload();
 await page.locator('tbody tr').first().waitFor();
@@ -83,3 +84,4 @@ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWid
 assert.deepEqual(errors,[]);
 console.log('PASS: weekly drafts, duplicate protection, SK/SP, impact, overflow blocking, PDF, native print, persistence, backup restore, copy, overlap, RPT, holidays and mobile.');
 await browser.close();
+
