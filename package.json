@@ -1,0 +1,14 @@
+{
+  "name": "rph-azam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base=./ --outDir docs",
+    "test": "node --test tests/core.test.js",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {"jspdf": "^4.2.1"},
+  "devDependencies": {"vite": "^6.0.0", "@playwright/test": "^1.58.0"}
+}

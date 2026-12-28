@@ -1,0 +1,73 @@
+export const DAYS = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+export const SUBJECT_NAMES = {sains1:'Sains Tingkatan 1',sains3:'Sains Tingkatan 3',matematik1:'Matematik Tingkatan 1',sejarah2:'Sejarah Tingkatan 2'};
+export const DEFAULT_SLOTS = [
+  {id:'sj2a',day:0,start:'10:00',end:'10:30',className:'2A',subject:'sejarah2'},
+  {id:'ss1a',day:0,start:'12:00',end:'13:00',className:'1A',subject:'sains1'},
+  {id:'ss3b',day:1,start:'09:30',end:'10:30',className:'3B',subject:'sains3'},
+  {id:'ss1b',day:1,start:'13:30',end:'14:30',className:'1B',subject:'sains1'},
+  {id:'mm1a',day:2,start:'12:30',end:'13:30',className:'1A',subject:'matematik1'},
+  {id:'mm1b',day:3,start:'09:00',end:'10:00',className:'1B',subject:'matematik1'},
+  {id:'sj2b',day:4,start:'10:00',end:'10:30',className:'2B',subject:'sejarah2'},
+  {id:'ss3a',day:4,start:'13:30',end:'14:30',className:'3A',subject:'sains3'},
+];
+export const DEFAULT_SETTINGS = {teacher:'Nik Muhammad Azamuddin',school:'Maahad Tahfiz Al-Quran Wal Qiraat',students:31,classCounts:{'1A':31,'1B':31,'2A':31,'2B':31,'3A':31,'3B':31},fontSize:8};
+export function isoDate(d) {return d.toISOString().slice(0,10)}
+export function addDays(date,n) {return isoDate(new Date(new Date(date+'T12:00:00Z').getTime()+n*86400000))}
+export function weekStart(week) {return addDays('2027-01-03',(week-1)*7)}
+export function weekOf(date) {return Math.floor((new Date(date+'T12:00:00Z')-new Date('2027-01-03T12:00:00Z'))/604800000)+1}
+export function dateLabel(date,short=false) {return new Intl.DateTimeFormat('ms-MY',{day:'numeric',month:short?'short':'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))}
+export function dayName(date) {return DAYS[new Date(date+'T12:00:00Z').getUTCDay()]}
+export function activeEvents(date,events) {return events.filter(e=>e.start<=date&&e.end>=date)}
+export function validateSlot(slot,slots) {
+  if(!SUBJECT_NAMES[slot.subject]||!slot.className.trim()||slot.className.length>12||!/^\d\d:\d\d$/.test(slot.start)||!/^\d\d:\d\d$/.test(slot.end)||slot.end<=slot.start||slot.start>'23:59'||slot.end>'23:59'||slot.day<0||slot.day>6) return 'Lengkapkan kelas dan masa yang sah. Masa tamat mesti selepas masa mula.';
+  if(slots.some(s=>s.id!==slot.id&&s.day===slot.day&&s.start<slot.end&&s.end>slot.start)) return 'Masa ini bertindih dengan slot lain pada hari yang sama.';
+  return '';
+}
+export function defaultImpact(n=31) {return `__ daripada ${n} pelajar dapat mencapai objektif pembelajaran.`}
+export function getWeeklySlots(week,slots,events,rpt) {
+ return [...slots].sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start)).map(s=>{
+  const date=addDays(weekStart(week),s.day),ev=activeEvents(date,events);
+  const row=rpt.find(r=>r.id===s.subject)?.weeks.find(w=>w.week===week);
+  const holiday=ev.find(e=>e.type==='holiday');
+  const exam=ev.find(e=>e.type==='exam');
+  // A dated calendar exam takes precedence; 31 October is revision, not PAT.
+  const kind=holiday?'holiday':exam?'exam':row?.kind==='exam'?'activity':row?.kind||'activity';
+  return {...s,date,week,events:ev,rpt:row,kind,label:holiday?.title||exam?.title||(row?.kind==='exam'?'Ulang kaji / persediaan peperiksaan':row?.topics[0]||'Di luar RPT 2027')};
+ });
+}
+export function newRecord(slot,settings) {
+ const students=settings.classCounts[slot.className]||settings.students||31;
+ return {id:crypto.randomUUID(),slotId:slot.id,subject:slot.subject,className:slot.className,date:slot.date,start:slot.start,end:slot.end,week:slot.week,rptWeek:slot.week,kind:slot.kind,status:'draft',students,fontSize:settings.fontSize||8,selected:[],topic:'',objective:'',activity:'',impact:defaultImpact(students),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+}
+export function applyStandards(record,row,ids) {
+ const standards=row.standards.filter(s=>ids.includes(s.id));
+ const history=record.subject==='sejarah2';
+ let topic;
+ if(history) {
+  // The RPT gives textbook subtopics; preserve their labels, append numeric SK from explicit SP.
+  const sk=[...new Set(standards.map(s=>s.skCode))];
+  topic=[row.topics.at(-1),sk.length?'SK '+sk.join(', '):''].filter(Boolean).join('\n');
+ } else {
+  const sk=[...new Map(standards.map(s=>[s.skCode,`SK ${s.skCode}${s.skText?' '+s.skText:''}`])).values()];
+  topic=sk.join('\n')||row.topics.join('\n');
+ }
+ return {...record,selected:standards.map(s=>s.id),topic,objective:standards.map(s=>`SP ${s.code} ${s.text}`).join('\n'),activity:record.activity||'1. Penerangan dan soal jawab.\n2. Aktiviti berpandu berdasarkan SP.\n3. Latihan pengukuhan.\n4. Semak jawapan dan rumusan.'};
+}
+export function validateBackup(data) {
+ if(!data||data.app!=='rph-azam'||data.version!==1||!data.state||!Array.isArray(data.state.records)||!Array.isArray(data.state.slots)||!Array.isArray(data.state.events)||!data.state.settings) throw Error('Fail ini bukan sandaran RPH Azam versi 1.');
+ const s=data.state;
+ if(s.records.length>20000||s.slots.length>500||s.events.length>1000) throw Error('Sandaran terlalu besar.');
+ const date=/^\d{4}-\d{2}-\d{2}$/, time=/^([01]\d|2[0-3]):[0-5]\d$/;
+ const realDate=v=>date.test(v)&&!isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+ const ids=new Set();
+ for(const r of s.records) {
+  if(!r||typeof r.id!=='string'||ids.has(r.id)||!SUBJECT_NAMES[r.subject]||!realDate(r.date)||!time.test(r.start)||!time.test(r.end)||r.start>=r.end||!['draft','complete'].includes(r.status)||!Array.isArray(r.selected)||!r.selected.every(x=>typeof x==='string')||!Number.isInteger(r.students)||r.students<1||r.students>100||![7,7.5,8,8.5,9].includes(r.fontSize)||!Number.isInteger(r.rptWeek)||r.rptWeek<1||r.rptWeek>48) throw Error('Terdapat rekod tidak sah dalam sandaran.');
+  for(const k of ['className','topic','objective','activity','impact']) if(typeof r[k]!=='string'||r[k].length>20000) throw Error('Medan rekod tidak sah.');
+  ids.add(r.id);
+ }
+ for(const sl of s.slots) if(!sl||typeof sl.id!=='string'||typeof sl.className!=='string'||!Number.isInteger(sl.day)||validateSlot(sl,[])||!time.test(sl.start)||!time.test(sl.end)) throw Error('Jadual dalam sandaran tidak sah.');
+ for(const e of s.events) if(!e||typeof e.id!=='string'||typeof e.title!=='string'||e.title.length>1000||!realDate(e.start)||!realDate(e.end)||e.start>e.end||!['holiday','exam','note'].includes(e.type)) throw Error('Takwim dalam sandaran tidak sah.');
+ if(typeof s.settings.teacher!=='string'||typeof s.settings.school!=='string'||!Number.isInteger(s.settings.students)||s.settings.students<1||s.settings.students>100||!s.settings.classCounts||typeof s.settings.classCounts!=='object') throw Error('Tetapan dalam sandaran tidak sah.');
+ for(const n of Object.values(s.settings.classCounts)) if(!Number.isInteger(n)||n<1||n>100) throw Error('Bilangan pelajar dalam sandaran tidak sah.');
+ return structuredClone(s);
+}

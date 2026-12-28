@@ -1,0 +1,8 @@
+node_modules/
+tmp/
+output/
+RPT MTAQ/
+*.jpg
+*.pdf
+test-results/
+.env*
