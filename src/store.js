@@ -8,6 +8,8 @@ export function loadState(){
  try{
   const parsed=JSON.parse(raw);
   if(!Array.isArray(parsed.records)||!Array.isArray(parsed.slots)||!Array.isArray(parsed.events)||!parsed.settings)throw Error('format');
+  parsed.settings.classCounts={...parsed.settings.classCounts};
+  for(const slot of parsed.slots)if(!Object.hasOwn(parsed.settings.classCounts,slot.className))Object.defineProperty(parsed.settings.classCounts,slot.className,{value:parsed.settings.students||31,writable:true,enumerable:true,configurable:true});
   return {...freshState(),...parsed};
  }catch{throw Error('Simpanan tidak dapat dibaca. Muat turun data asal sebelum memulihkan sandaran.');}
 }

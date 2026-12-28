@@ -36,3 +36,7 @@ Binaan statik berada dalam `docs/`, dengan laluan relatif sesuai untuk `https://
 Untuk mengekstrak semula RPT, letakkan DOCX asal dalam folder `RPT MTAQ/` dan jalankan `python scripts/extract_rpt.py`. Dokumen asal, gambar rujukan, data ujian dan sandaran peribadi tidak diterbitkan.
 
 Fon Noto Sans disertakan di bawah SIL Open Font License; lihat `public/fonts/OFL.txt`. Antara muka mengambil aliran kerja RPH Ustazah Azyan sebagai rujukan, dengan aplikasi cetakan tempatan yang berasingan.
+
+## Pengurusan kelas
+
+Menu **Kelas** membolehkan tambah, sunting nama/bilangan pelajar dan padam kelas. Nama yang ditukar dikemas kini dalam jadual; rekod RPH lama kekal. Kelas yang masih mempunyai sesi jadual perlu dikeluarkan daripada jadual sebelum dipadam. Pilihan kelas tersedia dalam borang jadual dan RPH. Tema turquoise menggunakan kad pastel dan butang bergradasi berpandukan gaya RPH Ustazah Azyan; format cetakan kekal.

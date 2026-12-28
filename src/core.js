@@ -24,6 +24,18 @@ export function validateSlot(slot,slots) {
   return '';
 }
 export function defaultImpact(n=31) {return `__ daripada ${n} pelajar dapat mencapai objektif pembelajaran.`}
+export function saveClass(state,oldName,name,students){
+ name=String(name).trim();
+ if(!name||name.length>12||['__proto__','constructor','prototype'].includes(name)||!Number.isInteger(students)||students<1||students>100)throw Error('Isi nama kelas (maksimum 12 aksara) dan bilangan pelajar 1–100.');
+ const duplicate=Object.keys(state.settings.classCounts).find(c=>c.toLowerCase()===name.toLowerCase()&&c!==oldName);
+ if(duplicate)throw Error('Nama kelas ini sudah digunakan.');
+ if(oldName&&oldName!==name){delete state.settings.classCounts[oldName];state.slots.forEach(s=>{if(s.className===oldName)s.className=name});}
+ state.settings.classCounts[name]=students;
+}
+export function removeClass(state,name){
+ if(state.slots.some(s=>s.className===name))throw Error('Kelas masih digunakan dalam jadual.');
+ delete state.settings.classCounts[name];
+}
 export function getWeeklySlots(week,slots,events,rpt) {
  return [...slots].sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start)).map(s=>{
   const date=addDays(weekStart(week),s.day),ev=activeEvents(date,events);
