@@ -2,6 +2,8 @@ import './style.css';
 import './theme.css';
 import './polish.css';
 import './emerald.css';
+import './rpt-view.css';
+import {loadRptAssets,buildRptDocument,filterRptWeeks,rptExtraNotes} from './rpt-document.js';
 import {holidayPosterEvents,generateHolidayPoster,posterBlob,posterFileName} from './poster.js';
 import {standardCatalog,standardGroups,applyCatalogStandards,activityGroups,appendActivity,activityPreset} from './choices.js';
 import originalRPT from './data/rpt.json';
@@ -16,9 +18,9 @@ import {initPrint,cardSvg,layout,downloadPdf,showPrint,esc} from './print.js';
 const icons={image:'M3 3h18v18H3ZM3 17l5-5 4 4 3-4 6 7M9 8a1 1 0 1 1 0-.01',share:'M12 16V3m-5 5 5-5 5 5M5 11v10h14V11',home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',pen:'m15 4 5 5M4 20l4-1L21 6l-5-5L3 14Z',book:'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16',calendar:'M4 5h16v16H4ZM7 2v6M17 2v6M4 10h16',print:'M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v8H6Z',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',arrow:'M4 12h16m-6-6 6 6-6 6',check:'m5 12 4 4L19 6',plus:'M12 4v16M4 12h16',download:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',clock:'M12 8v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',file:'M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h8',grid:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',search:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 6 6',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',copy:'M9 9h12v12H9ZM15 9V3H3v12h6'};
 const icon=(name)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${(icons[name]||icons.file).split('~').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 const $=(q)=>document.querySelector(q);
-let state,screen='home',week=Math.min(48,Math.max(1,weekOf(malaysiaDate()))),editId=null,selected=new Set(),recordFilter={query:'',subject:'',status:''},sourceSubject='sains1',sourceWeek=2,calendarMonth=0,editingSlot=null,editingEvent=null,editingClass=null,backupPending=null,fontsReady=false;
+let state,screen='home',week=Math.min(48,Math.max(1,weekOf(malaysiaDate()))),editId=null,selected=new Set(),recordFilter={query:'',subject:'',status:''},sourceSubject='sains1',sourceWeek=0,sourceQuery='',calendarMonth=0,editingSlot=null,editingEvent=null,editingClass=null,backupPending=null,fontsReady=false;
 let homeRenderedDate='';
-let toastTimer, standardsMode='sk', standardsGroup='', mobileMenuOpen=false, calendarFilter='all', posterResult=null;
+let toastTimer, standardsMode='sk', standardsGroup='', mobileMenuOpen=false, calendarFilter='all', posterResult=null, rptResult=null;
 function toast(message,error=false){const el=$('#toast');el.textContent=message;el.className=error?'visible error':'visible';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',error?9000:4000)}
 const online=Boolean(API_URL);
 let cloudQueue=null,cloudJournal=null,cloudStatus='connecting',cloudError='',cloudCacheIssue='',cloudLoading=false,cloudToken='',cloudReady=false;
@@ -176,6 +178,7 @@ function head(kicker,title,description,actions=''){return `<div class="page-head
 function toolbar(){return `<div class="week-picker"><button class="icon-btn" data-action="prev-week" aria-label="Minggu sebelumnya" ${week===1?'disabled':''}>‹</button><label class="sr-only" for="week">Minggu RPT</label><select id="week">${weekOptions(week)}</select><button class="icon-btn" data-action="next-week" aria-label="Minggu seterusnya" ${week===48?'disabled':''}>›</button><span class="muted">hingga ${dateLabel(addDays(weekStart(week),4),true)}</span></div>`}
 function shell(content){
  if(posterResult){URL.revokeObjectURL(posterResult.url);posterResult=null}
+ rptResult=null;
  const primary=[['home','home','Utama','Utama'],['schedule','calendar','Jadual Kelas','Jadual Kelas'],['generate','pen','Jana RPH','Jana RPH'],['records','book','Rekod RPH','Rekod']];
  const secondary=[['calendar','calendar','Takwim 2027','Takwim'],['rpt','file','Rujukan RPT','RPT'],['settings','settings','Tetapan','Tetapan']];
  const active=id=>screen===id||(screen==='editor'&&id==='generate');
@@ -259,7 +262,7 @@ function editorView(){
  const r=state.records.find(r=>r.id===editId);if(!r)return empty('Rekod tidak ditemui','Kembali ke senarai rekod.',`<a href="#records" class="btn primary">Rekod RPH</a>`);
  const row=sourceRow(r),subject=rpt.find(s=>s.id===r.subject);
  return head('SEDIAKAN & SEMAK','Sunting RPH',`${dateLabel(r.date)} · ${dayName(r.date)}`,button('back-records','Kembali','outline')+button('complete',`${icon('check')} Tandakan lengkap`,'primary'))+
- `<div class="editor-layout"><div class="editor-fields"><section class="panel"><div class="section-head"><h2>Butiran pengajaran</h2><span id="save-indicator" class="save-indicator">${badge(r.status)}</span></div><div class="form-grid"><label>Mata pelajaran<select data-field="subject">${subjectOptions(r.subject)}</select></label><label>Kelas<input data-field="className" list="class-options" maxlength="12" value="${esc(r.className)}" required></label><label>Tarikh<input type="date" data-field="date" value="${r.date}" required></label><label>Bilangan pelajar<input type="number" data-field="students" value="${r.students}" min="1" max="100" required></label><label>Masa mula<input type="time" data-field="start" value="${r.start}" required></label><label>Masa tamat<input type="time" data-field="end" value="${r.end}" required></label></div></section>
+ `<div class="editor-layout"><div class="editor-fields"><section class="panel"><div class="section-head"><h2>Butiran pengajaran</h2><span id="save-indicator" class="save-indicator">${badge(r.status)}</span></div><div class="form-grid teaching-details"><label>Mata pelajaran<select data-field="subject">${subjectOptions(r.subject)}</select></label><label>Kelas<input data-field="className" list="class-options" maxlength="12" value="${esc(r.className)}" required></label><label>Tarikh<input type="date" data-field="date" value="${r.date}" required></label><label>Bilangan pelajar<input type="number" data-field="students" value="${r.students}" min="1" max="100" required></label><label>Masa mula<input type="time" data-field="start" value="${r.start}" required></label><label>Masa tamat<input type="time" data-field="end" value="${r.end}" required></label></div></section>
  ${standardsPicker(r,subject,row)}
  <section class="panel"><div class="section-head"><h2>Isi mengikut baris buku</h2><label class="font-control">Saiz teks<select data-field="fontSize">${[7,7.5,8,8.5,9].map(n=>`<option ${r.fontSize===n?'selected':''}>${n}</option>`).join('')}</select></label></div>${[['topic','Topik / Subtopik / Standard Kandungan',3],['objective','Objektif / Standard Pembelajaran',5],['activity','Aktiviti / strategi',4],['impact','Impak / penilaian',2]].map(([f,label,n])=>`<label class="textarea-label">${label}<span id="count-${f}" class="line-count"></span><textarea data-field="${f}" rows="${n}" spellcheck="false">${esc(r[f])}</textarea></label>${f==='activity'?activityPicker(r):''}`).join('')}<div class="actions">${button('reset-impact','Guna ayat impak lalai','text-btn')}${button('save-draft',`${icon('check')} Simpan draf`,'outline')}</div></section></div>
  <aside class="preview-sidebar"><div class="preview-panel"><div class="section-head"><div><p class="eyebrow">PRATONTON LANGSUNG</p><h2>Petak buku anda</h2></div>${icon('print')}</div><div class="measurement">← &nbsp; Lebar 7.7 cm &nbsp; →</div><div id="live-preview" class="preview-sheet"></div><p class="dimension-note">Tinggi 7.2 cm termasuk kepala atas</p><div id="overflow-errors" aria-live="polite"></div><div class="preview-key"><span>Topik / SK <b>3</b></span><span>Objektif / SP <b>5</b></span><span>Aktiviti <b>4</b></span><span>Impak <b>2</b></span></div><p class="hint">Angka menunjukkan ruang baris asal. Pendekkan teks atau kurangkan SP jika tidak muat.</p><div class="actions preview-actions">${button('pdf-one',`${icon('download')} PDF`,'primary')}${button('print-one',`${icon('print')} Cetak`,'outline')}</div><p class="hint">Semak dan tandakan lengkap sebelum mencetak. Cetak pada A4, skala 100%.</p></div></aside></div>`;
@@ -275,9 +278,63 @@ function scheduleView(){
  const s=state.slots.find(s=>s.id===editingSlot)||{id:'',day:0,subject:'sains1',className:'',start:'09:00',end:'10:00'};
  return `<section class="management-section" id="schedule-section"><div class="management-heading"><h2>Jadual mengajar</h2><span class="badge">${state.slots.length} sesi / minggu</span></div><div class="schedule-layout"><section class="panel"><div class="schedule-grid">${DAYS.slice(0,5).map((day,i)=>`<div class="schedule-day"><h3>${day}</h3>${state.slots.filter(s=>s.day===i).sort((a,b)=>a.start.localeCompare(b.start)).map(s=>`<button class="schedule-slot ${s.subject}" data-action="edit-slot" data-id="${s.id}"><small>${s.start}–${s.end}</small><strong>${esc(s.className)}</strong><span>${rpt.find(r=>r.id===s.subject).name}</span></button>`).join('')||'<p class="muted">Tiada sesi</p>'}</div>`).join('')}</div>${state.slots.some(s=>s.day>4)?`<h3>Sesi tambahan</h3>${state.slots.filter(s=>s.day>4).map(s=>button('edit-slot',`${DAYS[s.day]} ${s.start} · ${esc(s.className)}`,'outline',`data-id="${s.id}"`)).join('')}`:''}<p class="hint">Klik sesi untuk menyunting. Perubahan jadual tidak mengubah rekod RPH yang telah disimpan.</p></section><section class="panel"><h2>${editingSlot?'Sunting sesi':'Tambah sesi'}</h2><form id="slot-form" class="stack"><label>Hari<select name="day">${DAYS.map((d,i)=>`<option value="${i}" ${s.day===i?'selected':''}>${d}</option>`).join('')}</select></label><label>Subjek<select name="subject">${subjectOptions(s.subject)}</select></label><label>Kelas<input name="className" list="class-options" maxlength="12" value="${esc(s.className)}" placeholder="Contoh: 1A" required></label><div class="form-grid"><label>Mula<input name="start" type="time" value="${s.start}" required></label><label>Tamat<input name="end" type="time" value="${s.end}" required></label></div><button class="btn primary" type="submit">${icon('check')} Simpan sesi</button>${editingSlot?button('cancel-slot','Batal sunting','outline',`type="button"`)+button('delete-slot','Padam sesi','text-btn danger',`type="button" data-id="${s.id}"`):''}</form></section></div></section>`;
 }
+function rptCards(subject){
+ const rows=filterRptWeeks(subject,sourceWeek,sourceQuery),today=malaysiaDate(),current=weekOf(today);
+ if(!rows.length)return empty('Tiada minggu sepadan','Cuba cari tajuk, kod SK/SP atau minggu lain.');
+ return rows.map(row=>{
+  const slots=getWeeklySlots(row.week,state.slots,state.events,rpt).filter(s=>s.subject===subject.id&&s.kind!=='holiday');
+  const details=rptExtraNotes(subject,row);
+  const standardRows=row.standards.map(s=>`<div class="rpt-standard"><span class="rpt-sp-code">SP ${esc(s.code)}${subject.codeNote?' (ruj.)':''}</span><div><p>${esc(s.text)}</p><small>SK ${esc(s.skCode)}${s.skText?' · '+esc(s.skText):''}${subject.codeNote?' (ruj.)':''}</small></div></div>`).join('');
+  return `<article class="rpt-week-card ${row.week===current?'current':''} ${esc(row.kind)}" data-rpt-week="${row.week}"><div class="rpt-card-head"><div><h3>Minggu ${row.week}</h3><p>${esc(dateLabel(row.start,true))} – ${esc(dateLabel(row.end,true))}</p></div><div class="rpt-badges">${badge(row.kind)}${row.week===current?'<span class="badge complete">Minggu ini</span>':''}</div></div>
+  <div class="rpt-heading"><div><h2>${esc(row.topics[0])}</h2>${row.topics.slice(1).map(t=>`<p>${esc(t)}</p>`).join('')}</div></div>
+  ${standardRows?'<div class="rpt-standards">'+standardRows+'</div>':''}
+  ${details.length?`<div class="rpt-notes">${details.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`:''}
+  ${row.calendarNote&&row.calendarNote!=='—'?`<p class="rpt-calendar-note">${icon('calendar')} <span>${esc(row.calendarNote)}</span></p>`:''}
+  ${slots.length?`<div class="rpt-card-actions">${button('rpt-generate','Jana RPH '+icon('arrow'),'text-btn',`data-week="${row.week}"`)}</div>`:''}</article>`;
+ }).join('');
+}
 function rptView(){
- const subject=rpt.find(s=>s.id===sourceSubject),row=subject.weeks[sourceWeek-1];
- return head('SUMBER PENGAJARAN','Rujukan RPT','Kandungan, kod standard dan catatan minggu daripada lima RPT MTAQ.')+`<section class="panel"><div class="filters"><label>Subjek<select id="source-subject">${subjectOptions(sourceSubject)}</select></label><label>Minggu<select id="source-week">${weekOptions(sourceWeek)}</select></label></div><div class="rpt-heading"><div><span class="eyebrow">${subject.curriculum} · M${String(sourceWeek).padStart(2,'0')}</span><h2>${esc(row.topics[0])}</h2><p>${row.topics.slice(1).map(esc).join('<br>')}</p></div>${badge(row.kind)}</div><div class="notice">${esc(row.calendarNote==='—'?'Tiada catatan khusus minggu ini.':row.calendarNote)}</div>${row.standards.length?`<div class="table-wrap"><table><thead><tr><th>SK</th><th>SP</th><th>Standard Pembelajaran (ringkasan RPT)</th></tr></thead><tbody>${row.standards.map(s=>`<tr><td><span class="code">${s.skCode}</span>${s.skText?`<small>${esc(s.skText)}</small>`:''}</td><td><span class="code">${esc(s.code)}</span></td><td>${esc(s.text)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="source-topics">${row.notes.map(esc).join('<br>')}</p>`}${sourceSubject==='sejarah2'?'<p class="hint">RPT Sejarah memaparkan kod SP dan subtopik buku. Kod SK ialah induk nombor SP; tajuk SK rasmi tidak direka atau disamakan dengan nombor bab.</p>':subject.codeNote?`<p class="hint">${esc(subject.codeNote)} · Jadual: ${esc(subject.scheduleDay)} (30 minit).</p><p class="notice">PPT: Bab 1–6 (ms. 1–35) · PAT: Bab 7–12 (ms. 36–139).</p>${row.chapter?`<p class="hint">${esc(row.notes[0])}</p>`:''}`:''}<p class="source-foot">Sumber: ${esc(subject.source)} · Minggu M${String(sourceWeek).padStart(2,'0')}</p></section>`;
+ const subject=rpt.find(s=>s.id===sourceSubject);
+ const rows=filterRptWeeks(subject,sourceWeek,sourceQuery);
+ return head('SUMBER PENGAJARAN','Rujukan RPT','Rancangan pengajaran tahunan sesi 2027.')+`<section class="panel rpt-browser">
+ <div class="rpt-toolbar"><div class="rpt-toolbar-title"><div><h2>${esc(SUBJECT_NAMES[sourceSubject])}</h2><p class="hint">${esc(subject.curriculum)} · 48 minggu</p></div>${button('rpt-preview',icon('file')+' PDF','primary rpt-pdf-button')}</div>
+ <div class="rpt-filters"><label>Subjek<select id="source-subject">${subjectOptions(sourceSubject)}</select></label><label>Minggu<select id="source-week"><option value="0" ${sourceWeek===0?'selected':''}>Semua minggu</option>${weekOptions(sourceWeek)}</select></label></div>
+ <label class="search-field rpt-search">${icon('search')}<input id="source-search" type="search" placeholder="Cari SK, SP, tajuk atau minggu…" value="${esc(sourceQuery)}" aria-label="Cari RPT"></label>
+ <div class="rpt-result-bar"><span id="source-count" aria-live="polite">${rows.length} minggu</span>${button('rpt-current','Minggu semasa','outline','id="rpt-current" '+(weekOf(malaysiaDate())<1||weekOf(malaysiaDate())>48?'disabled':'') )}</div>
+ </div>
+ ${sourceSubject==='sejarah2'?'<p class="rpt-source-note">Kod SK ialah induk nombor SP; tajuk SK rasmi tidak direka atau disamakan dengan nombor bab.</p>':subject.codeNote?`<p class="rpt-source-note">${esc(subject.codeNote)}<br>Jadual: ${esc(subject.scheduleDay)} (30 minit). PPT Bab 1–6 · PAT Bab 7–12.</p>`:''}
+ <div id="source-list" class="rpt-week-list">${rptCards(subject)}</div><p class="source-foot">Sumber: ${esc(subject.source)}</p></section>`;
+}
+function updateRptSearch(){
+ const subject=rpt.find(s=>s.id===sourceSubject),list=$('#source-list');if(!list)return;
+ list.innerHTML=rptCards(subject);$('#source-count').textContent=filterRptWeeks(subject,sourceWeek,sourceQuery).length+' minggu';bindActions(list);
+}
+async function previewRpt(scope=sourceWeek){
+ const subject=rpt.find(s=>s.id===sourceSubject);
+ const options=`<label>Skop PDF<select id="rpt-pdf-scope"><option value="0" ${!scope?'selected':''}>Semua minggu (48)</option>${weekOptions(scope)}</select></label>`;
+ if($('#modal')?.open)$('#modal').close();
+ rptResult=null;
+ modal(`<div class="rpt-preview-tools"><div><strong>${esc(SUBJECT_NAMES[sourceSubject])}</strong><small>A4 potret · Sesi 2027</small></div>${options}<div class="actions">${button('rpt-print',icon('print')+' Cetak','outline','id="rpt-print" disabled')}${button('rpt-download',icon('download')+' Muat turun PDF','primary','id="rpt-download" disabled')}</div></div><div id="rpt-preview-pages" class="rpt-preview-pages" aria-live="polite"><p>Menjana pratonton PDF…</p></div>`,'Pratonton RPT','rpt-preview-dialog');
+ const dialog=$('#modal'),target=$('#rpt-preview-pages');
+ $('#rpt-pdf-scope').addEventListener('change',e=>void previewRpt(+e.target.value));
+ try{
+  const assets=await loadRptAssets();if(!dialog.open||!target.isConnected)return;
+  const result=buildRptDocument(subject,scope,assets);if(!dialog.open||!target.isConnected)return;
+  rptResult=result;
+  target.innerHTML=result.pages.map((p,i)=>`<div class="rpt-preview-page"><span>Halaman ${i+1} / ${result.pages.length}</span>${p.svg}</div>`).join('');
+  $('#rpt-print').disabled=false;$('#rpt-download').disabled=false;
+ }catch(e){if(dialog.open&&target.isConnected)target.innerHTML=`<p class="notice warning" role="alert">${esc(e.message||'Pratonton RPT tidak dapat dijana.')}</p>`}
+}
+function printRpt(){
+ if(!rptResult)return;
+ $('#print-root').innerHTML=rptResult.pages.map(p=>`<section class="rpt-print-page">${p.svg}</section>`).join('');
+ const clear=()=>{$('#print-root').innerHTML=''};
+ window.addEventListener('afterprint',clear,{once:true});window.print();
+}
+function rptGenerate(w){
+ const slots=getWeeklySlots(w,state.slots,state.events,rpt).filter(s=>s.kind!=='holiday'&&s.subject===sourceSubject);
+ if(!slots.length){toast('Tiada sesi subjek ini dalam jadual minggu tersebut.',true);return}
+ modal(`<div class="modal-body rpt-slot-picker">${slots.map(s=>`<div class="rpt-slot-choice"><div><strong>${esc(s.className)} · ${esc(DAYS[s.day])}</strong><small>${esc(dateLabel(s.date,true))} · ${esc(s.start)}–${esc(s.end)}</small></div>${button('rpt-generate-slot',recordBySlot(s)?'Buka RPH':'Sediakan','outline',`data-week="${w}" data-id="${esc(s.id)}"`)}</div>`).join('')}</div>`,`Jana RPH · Minggu ${w}`);
 }
 function calendarView(){
  const monthStart=`2027-${String(calendarMonth+1).padStart(2,'0')}-01`,last=new Date(Date.UTC(2027,calendarMonth+1,0)).getUTCDate(),offset=new Date(monthStart+'T12:00Z').getUTCDay();
@@ -391,6 +448,12 @@ function action(name,d){
   case 'activity-preset':saveEditorChange(r,'activity',activityPreset(r.subject));break;
   case 'clear-activity':saveEditorChange(r,'activity','');break;
   case 'nav-generate':go('generate');break;
+  case 'rpt-current':sourceWeek=weekOf(malaysiaDate());sourceQuery='';render();break;
+  case 'rpt-preview':void previewRpt();break;
+  case 'rpt-print':printRpt();break;
+  case 'rpt-download':if(rptResult)rptResult.doc.save(rptResult.filename);break;
+  case 'rpt-generate':rptGenerate(+d.week);break;
+  case 'rpt-generate-slot':{const slot=getWeeklySlots(+d.week,state.slots,state.events,rpt).find(s=>s.id===d.id&&s.subject===sourceSubject&&s.kind!=='holiday');if(slot){$('#modal').close();generate(slot,true)}break}
   case 'view-current-week':week=+d.week;go('generate');break;
   case 'nav-posters':calendarFilter='year-holidays';go('calendar');break;
   case 'home-calendar':calendarMonth=+d.month;calendarFilter='all';go('calendar');break;
@@ -448,8 +511,9 @@ function bind(){
  $('#search-records')?.addEventListener('input',e=>{const at=e.target.selectionStart;recordFilter.query=e.target.value;render();$('#search-records').focus();$('#search-records').setSelectionRange(at,at)});
  document.querySelectorAll('.select-record').forEach(el=>el.addEventListener('change',()=>{el.checked?selected.add(el.value):selected.delete(el.value);render()}));
  $('#select-all')?.addEventListener('change',e=>{filteredRecords().forEach(r=>e.target.checked?selected.add(r.id):selected.delete(r.id));render()});
- $('#source-subject')?.addEventListener('change',e=>{sourceSubject=e.target.value;render()});
- $('#source-week')?.addEventListener('change',e=>{sourceWeek=+e.target.value;render()});
+ $('#source-subject')?.addEventListener('change',e=>{sourceSubject=e.target.value;sourceQuery='';render()});
+ $('#source-week')?.addEventListener('change',e=>{sourceWeek=+e.target.value;sourceQuery='';render()});
+ $('#source-search')?.addEventListener('input',e=>{sourceQuery=e.target.value;updateRptSearch()});
  document.querySelectorAll('[data-field]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
   const r=state.records.find(r=>r.id===editId),f=el.dataset.field;
   r[f]=['students','rptWeek','fontSize'].includes(f)?+el.value:el.value;r.status='draft';r.updatedAt=new Date().toISOString();

@@ -30,7 +30,7 @@ try {
  assert.match(await p.locator('.rpt-heading').innerText(),/Ulang kaji Peperiksaan Pertengahan Tahun/);
  assert.match(await p.locator('.rpt-heading').innerText(),/Bab 1–6/);
  await p.locator('#source-week').selectOption('43');assert.match(await p.locator('.rpt-heading').innerText(),/Ulang kaji Peperiksaan Akhir Tahun.*Bab 7–12/s);
- await p.locator('#source-week').selectOption('4');assert.equal(await p.locator('tbody tr').count(),2);
+ await p.locator('#source-week').selectOption('4');assert.equal(await p.locator('.rpt-standard').count(),2);
  assert.match(await p.locator('main').innerText(),/Kod di sini ialah rujukan dalaman/);
  await p.screenshot({path:'tmp/tatarakyat-rpt-mobile.png'});
  await p.locator('a[href="#generate"]').first().click();await p.locator('#week').selectOption('2');

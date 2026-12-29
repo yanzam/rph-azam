@@ -52,3 +52,11 @@ Pilihan SP merentas minggu dikekalkan ketika menukar penapis, tanpa mengubah tar
 Takwim menyediakan pilihan semua acara, cuti bulan ini, peperiksaan dan cuti setahun. Butang **Poster** pada acara cuti membuka pratonton poster PNG (1080 × 1350, nisbah 4:5) dengan tarikh sebenar acara. Poster boleh dimuat turun tanpa perkhidmatan luar; butang kongsi disediakan pada pelayar/peranti yang menyokong perkongsian fail. Poster MTAQ menggunakan dua logo daripada bahan sekolah yang dibekalkan. Susunan **Jadual Kelas** memaparkan jadual dahulu dan senarai kelas selepasnya.
 
 UI menggunakan Plus Jakarta Sans; poster turut menggunakan Fredoka, semuanya disertakan dengan lesen SIL Open Font License dalam `public/fonts/`. Format PDF kekal menggunakan Noto Sans.
+
+### Rujukan RPT dan PDF
+
+- RPT lima subjek boleh dilihat semua 48 minggu, ditapis kepada suatu minggu atau dicari mengikut SK, SP, tajuk atau minggu.
+- Butang PDF membuka pratonton vektor A4 potret dengan muka depan MTAQ, pengesahan, jadual empat lajur, warna cuti/peperiksaan dan nombor halaman. Skop boleh ditukar dalam pratonton sebelum cetak atau muat turun. Susun atur diadaptasi daripada templat RPT MTAQ yang diberikan; halaman ditentukan oleh panjang kandungan semasa, bukan salinan PDF statik.
+- Tatarakyat menggunakan RPT yang dijana mengikut hari jadual sebenar semasa, dengan kod rujukan dalaman yang dinyatakan pada muka depan.
+- Meneliti RPT atau mengeluarkan PDF tidak mengubah rekod RPH atau jadual. Butang Jana RPH pada minggu hanya menyediakan sesi bagi subjek dipilih.
+- Petak butiran pengajaran menggunakan grid tanpa lebar minimum intrinsik, termasuk kawalan tarikh/masa WebKit, dan ruang mata pelajaran lebih lebar pada telefon.
