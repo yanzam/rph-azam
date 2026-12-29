@@ -34,8 +34,27 @@
   .standard-option b,.picked-chip {color:#087b60}
   .choice-tabs button.chosen {color:#087b60;background:#fff;border-color:#cde5da}
   .activity-picker {background:#f4f9f6;border-color:#dcebe3}
-  .class-card {background:#f6fbf8;border-color:#d6e8de}
-  .class-symbol {background:#e2f4eb;color:#087b60}
+  /* Palet subjek daripada pratonton yang diluluskan. */
+  .schedule-slot.sains1 {--slot-bg:#dff3ed;--slot-accent:#42aa9d}
+  .schedule-slot.sejarah2 {--slot-bg:#eee8fc;--slot-accent:#aa8cd3}
+  .schedule-slot.sains3 {--slot-bg:#fbecd9;--slot-accent:#d6a263}
+  .schedule-slot.matematik1 {--slot-bg:#e5effc;--slot-accent:#6d9ed5}
+  .management-section .schedule-slot {
+    background:var(--slot-bg,#dff3ed);border:0;border-left:3px solid var(--slot-accent,#42aa9d);
+    color:#18343b;border-radius:8px;transition:box-shadow .15s;
+  }
+  .management-section .schedule-slot:hover {box-shadow:0 2px 8px #18343b25}
+  .management-section .schedule-slot small,.management-section .schedule-slot span {color:inherit}
+  .management-section .schedule-day {background:#f5f8f6;padding:8px;border:0;border-radius:10px;min-width:0}
+  .management-section .schedule-day h3 {border-bottom:0}
+  .lesson-card.sains1 {--lesson-accent:#4da99b;--chip-bg:#e1f6ef;--chip-ink:#08785f}
+  .lesson-card.sejarah2 {--lesson-accent:#a382d0;--chip-bg:#eee7ff;--chip-ink:#7143ae}
+  .lesson-card.sains3 {--lesson-accent:#d79b56;--chip-bg:#fff0dc;--chip-ink:#ac641c}
+  .lesson-card.matematik1 {--lesson-accent:#5189c5;--chip-bg:#e2f1ff;--chip-ink:#1e73c4}
+  .lesson-card.sains1:before,.lesson-card.sejarah2:before,.lesson-card.sains3:before,.lesson-card.matematik1:before {background:var(--lesson-accent)}
+  .lesson-card .subject-chip {background:var(--chip-bg,#e1f6ef);color:var(--chip-ink,#08785f);padding:5px 8px;border-radius:7px;font-size:12px;letter-spacing:0;text-transform:none;font-weight:650}
+  .class-card {background:#fff;border-color:#dce7e5}
+  .class-symbol {background:#e2f5ef;color:#087f78}
   .backup-panel {background:linear-gradient(130deg,#e7f6ed,#f4faf6)}
   .large-icon {background:#def4e8;color:#087b60}
   .app-footer {color:#72818a;border-color:#e1e5e8}
@@ -203,6 +222,7 @@
   .sidebar .nav-primary .nav-item[href] {order:0}
   .sidebar .nav-primary .nav-text {display:none}
   .sidebar .nav-primary .nav-short {display:block}
+  .sidebar .nav-primary .nav-item[href="#schedule"] .nav-short {white-space:normal}
   .sidebar .nav-primary .nav-icon,.sidebar .mobile-more .nav-icon {width:23px;height:23px;flex:0 0 23px;background:none;color:inherit;border-radius:0}
   .sidebar .nav-primary .nav-item.active,.sidebar .mobile-more.active {background:#e0f5ed;color:#087b60}
   .sidebar .nav-primary .nav-item.nav-create:not(.active),.sidebar .nav-primary .nav-item.nav-create.active {background:linear-gradient(145deg,#15957a,#00664e);color:#fff;min-height:64px;transform:translateY(-5px);border-radius:15px;box-shadow:0 5px 13px #087b6047;font-size:10.5px;font-weight:800;}
