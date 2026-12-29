@@ -1,6 +1,6 @@
 # RPH Azam
 
-Aplikasi RPH untuk Sains Tingkatan 1 dan 3, Matematik Tingkatan 1 dan Sejarah Tingkatan 2. Menggunakan jadual serta RPT MTAQ 2027 yang diberikan oleh pemilik.
+Aplikasi RPH untuk Sains Tingkatan 1 dan 3, Matematik Tingkatan 1, Sejarah Tingkatan 2 dan Tatarakyat Tingkatan 2. Menggunakan jadual serta RPT MTAQ 2027 yang diberikan oleh pemilik.
 
 ## Penggunaan
 
@@ -19,6 +19,8 @@ Ayat impak lalai: `__ daripada 31 pelajar dapat mencapai objektif pembelajaran.`
 Rekod, jadual dan tetapan disimpan pada backend Google Sheets peribadi RPH Azam, bukan GitHub. Selepas log masuk dan pemuatan pertama secara online, pengguna boleh bekerja offline dengan cache sementara dan jurnal perubahan IndexedDB. Aplikasi menghantar perubahan secara automatik apabila sambungan kembali semasa aplikasi dibuka atau dibuka semula. Status sambungan dipaparkan dalam petak kecil di sebelah kanan tajuk sambutan (Utama) atau tajuk halaman lain. Tekan petak untuk butiran. Konflik rekod antara peranti dimaklumkan supaya data tidak ditimpa secara senyap. Eksport/import JSON dalam **Tetapan** menyediakan sandaran tambahan.
 
 Data kurikulum dalam `src/data/rpt.json` ditranskripsi secara automatik daripada empat DOCX asal; 48 minggu setiap subjek, 327 entri SP termasuk entri sambungan. Teks SP ialah **ringkasan dalam RPT**, bukan dakwaan petikan penuh DSKP. Kod gabungan seperti `1.2.7–1.2.8` dikekalkan. Bagi Sejarah, kod SK diperoleh daripada induk kod SP; nombor subtopik buku tidak dianggap kod SK dan tajuk SK rasmi tidak direka. Acara dalam `src/calendar.js` disemak dengan imej takwim YIK 2027. Peperiksaan calon tertentu ialah catatan sahaja.
+
+RPT Tatarakyat daripada PDF yang diberikan pemilik diselaraskan mengikut hari mengajar sebenar dan takwim YIK 2027. RPT asal tidak mempunyai nombor SK/SP; kod rujukan dalaman ditandakan (ruj.). Bab 1–6 selesai sebelum PPT, Bab 7–12 sebelum PAT. Ulang kaji dikhaskan pada sesi PdP terakhir sebelum UP1, PPT, UP2 serta PAT. Skop UP1/UP2 ialah bab yang telah diajar, kerana sukatan khusus ujian tidak diberi. Jadual baharu menambah satu slot 30 minit sekali sahaja, diutamakan Selasa 10:00–10:30 kelas 2A jika kosong; jadual sedia ada tidak ditimpa. Jika ditukar hari Ahad–Khamis, RPT diselaraskan semula mengikut hari tersebut.
 
 Penjanaan memilih SP pertama sebagai cadangan draf; ia tidak mendakwa semua SP minggu itu telah diajar. Guru memilih SP mengikut kemajuan sebenar. Draf yang terlalu panjang tidak boleh ditandakan lengkap atau dicetak; tiada teks dipotong secara senyap dalam PDF.
 

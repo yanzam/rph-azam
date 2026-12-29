@@ -4,8 +4,10 @@ import './polish.css';
 import './emerald.css';
 import {holidayPosterEvents,generateHolidayPoster,posterBlob,posterFileName} from './poster.js';
 import {standardCatalog,standardGroups,applyCatalogStandards,activityGroups,appendActivity,activityPreset} from './choices.js';
-import rpt from './data/rpt.json';
-import {DAYS,SUBJECT_NAMES,DEFAULT_SETTINGS,addDays,weekStart,weekOf,dateLabel,dayName,activeEvents,validateSlot,newRecord,applyStandards,defaultImpact,getWeeklySlots,malaysiaDate,dashboardWeek,validateBackup,saveClass,removeClass} from './core.js';
+import originalRPT from './data/rpt.json';
+import {buildTatarakyatRPT} from './tatarakyat.js';
+let tatarakyatDay=2,rpt=[...originalRPT,buildTatarakyatRPT(tatarakyatDay)];
+import {DAYS,SUBJECT_NAMES,DEFAULT_SETTINGS,addDays,weekStart,weekOf,dateLabel,dayName,activeEvents,validateSlot,newRecord,applyStandards,defaultImpact,getWeeklySlots,malaysiaDate,dashboardWeek,validateBackup,saveClass,removeClass,seedTatarakyatSlot} from './core.js';
 import {loadState,saveState,downloadJson,KEY,freshState} from './store.js';
 import {API_URL,session,setSession,request,SaveQueue,connectedBrowser} from './cloud.js';
 import {OfflineJournal} from './offline.js';
@@ -59,6 +61,11 @@ function loginView(message='',pending=false){
   try{const ans=await request('masuk',{pin},'');cloudToken=ans.token;setSession(cloudToken);await connectCloud()}catch(error){loginView(error.message)}
  });
 }
+function seedSubjectAndPersist(){
+ const result=seedTatarakyatSlot(state);
+ if(result.changed){persist();render();if(result.slot)toast(`Tatarakyat: ${result.slot.className}, ${DAYS[result.slot.day]} ${result.slot.start}–${result.slot.end}. Jadual boleh diubah.`)}
+ else if(result.reason)toast(result.reason,true);
+}
 function startApp(){
  cloudReady=true;screen=pageFor(location.hash.slice(1)||'home');if(screen==='editor')screen='records';render();
  initPrint().then(()=>{fontsReady=true;if(cloudReady&&screen==='editor')updatePreview();else if(cloudReady&&screen==='home')render()}).catch(e=>toast(e.message,true));
@@ -81,12 +88,12 @@ async function connectCloud(){
   const result=await request('state.load',{},cloudToken);
   cloudStatus='saved';cloudError='';
   if(result.state){
-   state=result.state;void cloudQueue.setBase(state,result.revision);startApp();return
+   state=result.state;void cloudQueue.setBase(state,result.revision);startApp();seedSubjectAndPersist();return
   }
   // No additional setup screen: initialize once after successful login.
   // Keep any legacy data intact and migrate it automatically only if server is empty.
   const old=safeLegacy();
-  state=old||freshState();
+  state=old||freshState();seedTatarakyatSlot(state);
   cloudQueue.setRevision(result.revision);cloudQueue.base=null;
   startApp();persist();
   if(hasLegacy()&&!old)toast('Data lama tidak dapat dibaca. Salinan asal masih tersedia dalam Tetapan.',true);
@@ -124,7 +131,8 @@ async function refreshCloud(){
     state=result.state;void cloudQueue.setBase(state,result.revision);selected.clear();editingSlot=editingEvent=editingClass=null;render()
    }
   }
-  notifyCloud('saved')
+  notifyCloud('saved');
+  if(result.state&&cloudQueue.revision===result.revision&&!cloudQueue.busy&&screen!=='editor'&&!$('#modal')?.open&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!state.settings.tatarakyatSlotSeeded)seedSubjectAndPersist();
  }catch(e){notifyCloud(e.code==='AUTH'?'auth':'offline',e)}
  finally{cloudLoading=false}
 }
@@ -178,6 +186,9 @@ function shell(content){
 const pageFor=page=>page==='classes'?'schedule':page;
 function go(page){page=pageFor(page);mobileMenuOpen=false;location.hash=page;if(location.hash.slice(1)===page){screen=page;render()}}
 function render(){
+ const scheduledDay=state.slots.find(s=>s.subject==='tatarakyat2')?.day;
+ const day=Number.isInteger(scheduledDay)&&scheduledDay>=0&&scheduledDay<=4?scheduledDay:2;
+ if(day!==tatarakyatDay){tatarakyatDay=day;rpt=[...originalRPT,buildTatarakyatRPT(day)]}
  const views={home:homeView,generate:generateView,records:recordsView,schedule:managementView,rpt:rptView,calendar:calendarView,settings:settingsView,editor:editorView};
  shell((views[screen]||homeView)());if(screen==='editor')updatePreview();
 }
@@ -235,7 +246,7 @@ function standardsPicker(r,subject,row){
  return `<section class="panel picker-panel"><div class="section-head"><div><h2>Pilih SK & SP</h2><p class="hint">${subject.curriculum} · RPT MTAQ 2027</p></div><span class="badge complete">${picked.length} SP dipilih</span></div>
  <div class="choice-tabs" role="group" aria-label="Cara memilih standard">${[['sk','Ikut SK'],['topic','Ikut topik'],['week','Minggu RPT']].map(([id,label])=>`<button type="button" class="${standardsMode===id?'chosen':''}" aria-pressed="${standardsMode===id}" data-action="standard-mode" data-mode="${id}">${label}</button>`).join('')}</div>
  ${standardsMode==='week'?`<label>Minggu rujukan RPT<select data-field="rptWeek">${weekOptions(r.rptWeek)}</select></label><p class="source-topics">${esc(row?.topics.join(' · ')||'Tiada rujukan')}</p>`:`<label>${standardsMode==='sk'?'Standard Kandungan (SK)':'Topik / subtopik'}<select id="standard-group">${groups.map(g=>`<option value="${esc(g.key)}" ${g.key===group?.key?'selected':''}>${esc(g.label)}</option>`).join('')}</select></label><p class="hint">Pilih daripada seluruh RPT subjek ini, termasuk minggu lain.</p>`}
- ${subject.id==='sejarah2'?'<p class="hint">Kod SK ialah induk kod SP; nombor subtopik buku tidak disamakan dengan kod SK.</p>':''}
+ ${subject.id==='sejarah2'?'<p class="hint">Kod SK ialah induk kod SP; nombor subtopik buku tidak disamakan dengan kod SK.</p>':subject.codeNote?'<p class="hint">'+esc(subject.codeNote)+'</p>':''}
  ${picked.length?`<div class="picked-box"><div class="section-head"><strong>SP dipilih</strong>${button('clear-standards','Kosongkan','text-btn')}</div><div class="picked-chips">${picked.map(x=>`<button type="button" class="picked-chip" data-action="remove-standard" data-id="${esc(x.id)}" aria-label="Buang SP ${esc(x.code)}, minggu ${x.week}">SP ${esc(x.code)} <small>M${x.week}</small> ×</button>`).join('')}</div></div>`:''}
  <div class="standards-list">${entries.length?entries.map(x=>`<label class="standard-option"><input type="checkbox" name="standard" value="${esc(x.id)}" ${r.selected.includes(x.id)?'checked':''}><span><b>SP ${esc(x.code)} <small>SK ${esc(x.skCode)} · M${x.week}</small></b>${esc(x.text)}</span></label>`).join(''):`<p class="notice">${esc(row?.notes.join(' ')||'Tiada SP dalam pilihan ini.')}</p>`}</div>
  <p class="hint">Tandakan SP yang akan diajar. Topik/SK dan Objektif/SP diisi automatik; teks masih boleh disunting.</p></section>`;
@@ -266,7 +277,7 @@ function scheduleView(){
 }
 function rptView(){
  const subject=rpt.find(s=>s.id===sourceSubject),row=subject.weeks[sourceWeek-1];
- return head('SUMBER PENGAJARAN','Rujukan RPT','Kandungan, kod standard dan catatan minggu daripada empat RPT MTAQ.')+`<section class="panel"><div class="filters"><label>Subjek<select id="source-subject">${subjectOptions(sourceSubject)}</select></label><label>Minggu<select id="source-week">${weekOptions(sourceWeek)}</select></label></div><div class="rpt-heading"><div><span class="eyebrow">${subject.curriculum} · M${String(sourceWeek).padStart(2,'0')}</span><h2>${esc(row.topics[0])}</h2><p>${row.topics.slice(1).map(esc).join('<br>')}</p></div>${badge(row.kind)}</div><div class="notice">${esc(row.calendarNote==='—'?'Tiada catatan khusus minggu ini.':row.calendarNote)}</div>${row.standards.length?`<div class="table-wrap"><table><thead><tr><th>SK</th><th>SP</th><th>Standard Pembelajaran (ringkasan RPT)</th></tr></thead><tbody>${row.standards.map(s=>`<tr><td><span class="code">${s.skCode}</span>${s.skText?`<small>${esc(s.skText)}</small>`:''}</td><td><span class="code">${esc(s.code)}</span></td><td>${esc(s.text)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="source-topics">${row.notes.map(esc).join('<br>')}</p>`}${sourceSubject==='sejarah2'?'<p class="hint">RPT Sejarah memaparkan kod SP dan subtopik buku. Kod SK ialah induk nombor SP; tajuk SK rasmi tidak direka atau disamakan dengan nombor bab.</p>':''}<p class="source-foot">Sumber: ${esc(subject.source)} · Minggu M${String(sourceWeek).padStart(2,'0')}</p></section>`;
+ return head('SUMBER PENGAJARAN','Rujukan RPT','Kandungan, kod standard dan catatan minggu daripada lima RPT MTAQ.')+`<section class="panel"><div class="filters"><label>Subjek<select id="source-subject">${subjectOptions(sourceSubject)}</select></label><label>Minggu<select id="source-week">${weekOptions(sourceWeek)}</select></label></div><div class="rpt-heading"><div><span class="eyebrow">${subject.curriculum} · M${String(sourceWeek).padStart(2,'0')}</span><h2>${esc(row.topics[0])}</h2><p>${row.topics.slice(1).map(esc).join('<br>')}</p></div>${badge(row.kind)}</div><div class="notice">${esc(row.calendarNote==='—'?'Tiada catatan khusus minggu ini.':row.calendarNote)}</div>${row.standards.length?`<div class="table-wrap"><table><thead><tr><th>SK</th><th>SP</th><th>Standard Pembelajaran (ringkasan RPT)</th></tr></thead><tbody>${row.standards.map(s=>`<tr><td><span class="code">${s.skCode}</span>${s.skText?`<small>${esc(s.skText)}</small>`:''}</td><td><span class="code">${esc(s.code)}</span></td><td>${esc(s.text)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="source-topics">${row.notes.map(esc).join('<br>')}</p>`}${sourceSubject==='sejarah2'?'<p class="hint">RPT Sejarah memaparkan kod SP dan subtopik buku. Kod SK ialah induk nombor SP; tajuk SK rasmi tidak direka atau disamakan dengan nombor bab.</p>':subject.codeNote?`<p class="hint">${esc(subject.codeNote)} · Jadual: ${esc(subject.scheduleDay)} (30 minit).</p><p class="notice">PPT: Bab 1–6 (ms. 1–35) · PAT: Bab 7–12 (ms. 36–139).</p>${row.chapter?`<p class="hint">${esc(row.notes[0])}</p>`:''}`:''}<p class="source-foot">Sumber: ${esc(subject.source)} · Minggu M${String(sourceWeek).padStart(2,'0')}</p></section>`;
 }
 function calendarView(){
  const monthStart=`2027-${String(calendarMonth+1).padStart(2,'0')}-01`,last=new Date(Date.UTC(2027,calendarMonth+1,0)).getUTCDate(),offset=new Date(monthStart+'T12:00Z').getUTCDay();
@@ -291,11 +302,12 @@ function generate(slot,open=false){
  const existing=recordBySlot(slot);if(existing){if(open)openEditor(existing.id);return false}
  if(slot.kind==='holiday')return false;
  let r=newRecord(slot,state.settings);
- if(slot.kind==='lesson'&&slot.rpt?.standards.length)r=applyStandards(r,slot.rpt,[slot.rpt.standards[0].id]);
+ if(slot.kind==='lesson'&&slot.rpt?.standards.length){r=applyStandards(r,slot.rpt,[slot.rpt.standards[0].id]);if(slot.subject==='tatarakyat2')r.activity=activityPreset(r.subject)}
+ else if(slot.subject==='tatarakyat2'&&slot.kind==='activity'&&slot.rpt?.review){r.topic=slot.rpt.topics.join('\n');r.objective=slot.rpt.notes[0];r.activity='1. Kuiz imbas kembali.\n2. Latihan berpandu.\n3. Semak jawapan dan rumusan.'}
  else {r.topic=slot.label;r.objective=slot.kind==='exam'?'Pelajar menjawab soalan pentaksiran.':(slot.rpt?.notes[0]||'');r.activity=slot.kind==='exam'?'1. Edarkan kertas soalan.\n2. Pelajar menjawab soalan.\n3. Kumpul skrip jawapan.':'1. Penerangan dan aktiviti berpandu.\n2. Rumusan pembelajaran.'}
  state.records.push(r);persist();if(open)openEditor(r.id);return true;
 }
-function openEditor(id){editId=id;standardsMode='sk';standardsGroup='';go('editor');window.scrollTo(0,0)}
+function openEditor(id){editId=id;standardsMode=state.records.find(r=>r.id===id)?.subject==='tatarakyat2'?'week':'sk';standardsGroup='';go('editor');window.scrollTo(0,0)}
 function modal(html,title='RPH Azam',className=''){const el=$('#modal');el.className=className;el.innerHTML=`<div class="modal-header"><h2>${esc(title)}</h2><button class="icon-btn" data-action="close-modal" aria-label="Tutup">×</button></div>${html}`;el.showModal();bindActions(el)}
 async function openHolidayPoster(id){
  const event=state.events.find(x=>x.id===id&&x.type==='holiday');

@@ -1,5 +1,5 @@
 export const DAYS = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
-export const SUBJECT_NAMES = {sains1:'Sains Tingkatan 1',sains3:'Sains Tingkatan 3',matematik1:'Matematik Tingkatan 1',sejarah2:'Sejarah Tingkatan 2'};
+export const SUBJECT_NAMES = {sains1:'Sains Tingkatan 1',sains3:'Sains Tingkatan 3',matematik1:'Matematik Tingkatan 1',sejarah2:'Sejarah Tingkatan 2',tatarakyat2:'Tatarakyat Tingkatan 2'};
 export const DEFAULT_SLOTS = [
   {id:'sj2a',day:0,start:'10:00',end:'10:30',className:'2A',subject:'sejarah2'},
   {id:'ss1a',day:0,start:'12:00',end:'13:00',className:'1A',subject:'sains1'},
@@ -28,6 +28,26 @@ export function validateSlot(slot,slots) {
   if(!SUBJECT_NAMES[slot.subject]||!slot.className.trim()||slot.className.length>12||!/^\d\d:\d\d$/.test(slot.start)||!/^\d\d:\d\d$/.test(slot.end)||slot.end<=slot.start||slot.start>'23:59'||slot.end>'23:59'||slot.day<0||slot.day>6) return 'Lengkapkan kelas dan masa yang sah. Masa tamat mesti selepas masa mula.';
   if(slots.some(s=>s.id!==slot.id&&s.day===slot.day&&s.start<slot.end&&s.end>slot.start)) return 'Masa ini bertindih dengan slot lain pada hari yang sama.';
   return '';
+}
+// Add the requested 30-minute Tatarakyat session once to an existing timetable.
+ // Never overwrite, move or duplicate an existing session; respect later deletion.
+export function seedTatarakyatSlot(state){
+ if(state.settings.tatarakyatSlotSeeded)return {changed:false};
+ if(state.slots.some(s=>s.subject==='tatarakyat2')){
+  state.settings.tatarakyatSlotSeeded=true;return {changed:true};
+ }
+ const classes=Object.keys(state.settings.classCounts);
+ const className=classes.includes('2A')?'2A':classes.includes('2B')?'2B':classes.find(c=>/^(?:Tingkatan\s*)?2(?:\D|$)/i.test(c));
+ if(!className)return {changed:false,reason:'Tiada kelas Tingkatan 2; tambah slot Tatarakyat melalui Jadual Kelas.'};
+ const starts=['10:00','09:30','10:30','09:00','11:00','11:30','12:00','12:30','13:00','13:30','14:00'];
+ for(const day of [2,1,0,3,4])for(const start of starts){
+  const [hh,mm]=start.split(':').map(Number),total=hh*60+mm+30,end=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+  const slot={id:'tatarakyat2-default-v1',day,start,end,className,subject:'tatarakyat2'};
+  if(state.slots.some(s=>s.id===slot.id)||validateSlot(slot,state.slots))continue;
+  state.slots.push(slot);state.settings.tatarakyatSlotSeeded=true;
+  return {changed:true,slot};
+ }
+ return {changed:false,reason:'Tiada slot 30 minit kosong; tambah Tatarakyat melalui Jadual Kelas.'};
 }
 export function defaultImpact(n=31) {return `__ daripada ${n} pelajar dapat mencapai objektif pembelajaran.`}
 export function saveClass(state,oldName,name,students){
@@ -76,10 +96,10 @@ export function applyStandards(record,row,ids) {
   const sk=[...new Set(standards.map(s=>s.skCode))];
   topic=[row.topics.at(-1),sk.length?'SK '+sk.join(', '):''].filter(Boolean).join('\n');
  } else {
-  const sk=[...new Map(standards.map(s=>[s.skCode,`SK ${s.skCode}${s.skText?' '+s.skText:''}`])).values()];
+  const sk=[...new Map(standards.map(s=>[s.skCode,`SK ${s.skCode}${record.subject==='tatarakyat2'?' (ruj.)':''}${s.skText?' '+s.skText:''}`])).values()];
   topic=sk.join('\n')||row.topics.join('\n');
  }
- return {...record,selected:standards.map(s=>s.id),topic,objective:standards.map(s=>`SP ${s.code} ${s.text}`).join('\n'),activity:record.activity||'1. Penerangan dan soal jawab.\n2. Aktiviti berpandu berdasarkan SP.\n3. Latihan pengukuhan.\n4. Semak jawapan dan rumusan.'};
+ return {...record,selected:standards.map(s=>s.id),topic,objective:standards.map(s=>`SP ${s.code}${record.subject==='tatarakyat2'?' (ruj.)':''} ${s.text}`).join('\n'),activity:record.activity||'1. Penerangan dan soal jawab.\n2. Aktiviti berpandu berdasarkan SP.\n3. Latihan pengukuhan.\n4. Semak jawapan dan rumusan.'};
 }
 export function validateBackup(data) {
  if(!data||data.app!=='rph-azam'||data.version!==1||!data.state||!Array.isArray(data.state.records)||!Array.isArray(data.state.slots)||!Array.isArray(data.state.events)||!data.state.settings) throw Error('Fail ini bukan sandaran RPH Azam versi 1.');

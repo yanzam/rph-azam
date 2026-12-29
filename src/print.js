@@ -27,7 +27,7 @@ export function layout(record) {
  const labels=['Topik / SK','Objektif / SP','Aktiviti / strategi','Impak / penilaian'];
  const sections=fields.map((field,i)=>({field,label:labels[i],limit:CARD.rows[i],lines:wrapText(record[field],size),start:CARD.rows.slice(0,i).reduce((a,b)=>a+b,0)}));
  const errors=sections.filter(s=>s.lines.length>s.limit).map(s=>`${s.label}: ${s.lines.length} baris, ruang ${s.limit} baris.`);
- const short={sains1:'Sains',sains3:'Sains',matematik1:'Matematik',sejarah2:'Sejarah'}[record.subject]||'';
+ const short={sains1:'Sains',sains3:'Sains',matematik1:'Matematik',sejarah2:'Sejarah',tatarakyat2:'Tatarakyat'}[record.subject]||'';
  const header=[`Kelas: ${record.className}`,`M/pelajaran: ${short}`,`Masa: ${record.start}–${record.end}`];
  const hw=[16,31,27];
  measureDoc?.setFontSize(6.3);

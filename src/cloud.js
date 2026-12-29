@@ -50,6 +50,11 @@ export function mergeSnapshots(base,local,remote){
  if(!base||!remote)throw conflict('Penyediaan pangkalan data');
  const out={...remote,settings:mergeValue(base.settings,local.settings,remote.settings,'Tetapan')};
  for(const [key,label] of [['records','RPH'],['slots','Jadual'],['events','Takwim']])out[key]=mergeList(base[key],local[key],remote[key],label);
+ // An automatic first-time slot must not overlap a concurrently added lesson or duplicate a manually added Tatarakyat slot.
+ const automatic=out.slots.find(s=>s.id==='tatarakyat2-default-v1');
+ if(automatic&&!base.slots.some(s=>s.id===automatic.id)){
+  if(out.slots.some(s=>s.id!==automatic.id&&(s.subject==='tatarakyat2'||(s.day===automatic.day&&s.start<automatic.end&&automatic.start<s.end))))throw conflict('Slot baharu Tatarakyat bertindih atau berganda');
+ }
  // A lesson from the same timetable session must not silently become two RPH.
  const known=new Set();for(const r of out.records){if(!r.slotId)continue;const k=r.date+'|'+r.slotId;if(known.has(k))throw conflict('RPH sesi yang sama');known.add(k)}
  out.lastBackup=[local.lastBackup,remote.lastBackup].filter(Boolean).sort().at(-1)||null;
