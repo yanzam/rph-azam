@@ -43,8 +43,22 @@ export async function generateHolidayPoster(event,school){
  const mtaq=/maahad\s+tahfiz\s+al.?quran\s+wal\s+qiraat/i.test(schoolName)||/^MTAQ$/i.test(schoolName);
  await Promise.all(['700 36px "Plus Jakarta Sans"','600 82px Fredoka'].map(font=>document.fonts.load(font)));
  const logo=mtaq?await fetchImage(new URL('brand/mtaq-banner.png',document.baseURI).href):null;
- const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#e2f3ed');bg.addColorStop(.55,'#b7e1d9');bg.addColorStop(1,'#8acbc9');c.fillStyle=bg;c.fillRect(0,0,W,H);
- c.save();c.shadowColor='#185b5533';c.shadowBlur=40;c.shadowOffsetY=16;box(c,65,65,W-130,H-130,52,'#fffffc');c.restore();
+ // White, low-ink background: no gradient, shadow or coloured full-page fill.
+ c.fillStyle='#ffffff';c.fillRect(0,0,W,H);
+ // A large, very subtle watermark of the existing MTAQ school crest.
+ if(logo){
+  c.save();c.globalAlpha=.055;
+  drawCrest(c,logo,990,47,112,165,W/2,468,520);
+  c.restore();
+ }
+ // Restrained geometric outlines in two opposite corners; no filled motifs.
+ c.save();c.globalAlpha=.09;c.strokeStyle='#315a59';c.lineWidth=2;
+ for(const [x,y] of [[145,145],[W-145,H-145]]){
+  for(const r of [42,68,94]){
+   c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.stroke();
+  }
+ }
+ c.restore();
  pathRound(c,85,85,W-170,H-170,40);c.strokeStyle='#98cfc5';c.lineWidth=3;c.setLineDash([3,11]);c.lineCap='round';c.stroke();c.setLineDash([]);
  c.textAlign='center';c.textBaseline='alphabetic';
  let y=142;
