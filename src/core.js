@@ -12,6 +12,12 @@ export const DEFAULT_SLOTS = [
 ];
 export const DEFAULT_SETTINGS = {teacher:'Nik Muhammad Azamuddin',school:'Maahad Tahfiz Al-Quran Wal Qiraat',students:31,classCounts:{'1A':31,'1B':31,'2A':31,'2B':31,'3A':31,'3B':31},fontSize:8};
 export function isoDate(d) {return d.toISOString().slice(0,10)}
+// Calendar date in Malaysia, independent of the device/host timezone.
+export function malaysiaDate(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const value=type=>parts.find(part=>part.type===type).value;
+ return `${value('year')}-${value('month')}-${value('day')}`;
+}
 export function addDays(date,n) {return isoDate(new Date(new Date(date+'T12:00:00Z').getTime()+n*86400000))}
 export function weekStart(week) {return addDays('2027-01-03',(week-1)*7)}
 export function weekOf(date) {return Math.floor((new Date(date+'T12:00:00Z')-new Date('2027-01-03T12:00:00Z'))/604800000)+1}
@@ -46,6 +52,16 @@ export function getWeeklySlots(week,slots,events,rpt) {
   const kind=holiday?'holiday':exam?'exam':row?.kind==='exam'?'activity':row?.kind||'activity';
   return {...s,date,week,events:ev,rpt:row,kind,label:holiday?.title||exam?.title||(row?.kind==='exam'?'Ulang kaji / persediaan peperiksaan':row?.topics[0]||'Di luar RPT 2027')};
  });
+}
+// The dashboard always reflects the real current week, not the selected RPT week.
+// Never instantiate teaching sessions outside the 48-week RPT calendar.
+export function dashboardWeek(today,slots,events,rpt){
+ const index=weekOf(today),start=addDays(today,-new Date(today+'T12:00:00Z').getUTCDay()),end=addDays(start,6);
+ const week=index>=1&&index<=48?index:null;
+ const available=week===null?[]:getWeeklySlots(week,slots,events,rpt).filter(s=>s.kind!=='holiday');
+ const remaining=available.filter(s=>s.date>=today);
+ const days=[...new Set(remaining.map(s=>s.date))].map(date=>({date,sessions:remaining.filter(s=>s.date===date)}));
+ return {week,start,end,available,remaining,days};
 }
 export function newRecord(slot,settings) {
  const students=settings.classCounts[slot.className]||settings.students||31;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {getWeeklySlots,DEFAULT_SLOTS,DEFAULT_SETTINGS,defaultImpact,applyStandards,validateSlot,weekStart,weekOf,newRecord,validateBackup} from '../src/core.js';
+import {getWeeklySlots,DEFAULT_SLOTS,DEFAULT_SETTINGS,defaultImpact,applyStandards,validateSlot,weekStart,weekOf,malaysiaDate,dashboardWeek,newRecord,validateBackup} from '../src/core.js';
 import {calendarEvents} from '../src/calendar.js';
 const rpt=JSON.parse(readFileSync(new URL('../src/data/rpt.json',import.meta.url),'utf8'));
 test('all four original RPTs have 48 weeks and explicit valid SP codes',()=>{
@@ -42,3 +42,32 @@ test('valid backup round-trips, malformed or duplicate records are rejected',()=
  assert.throws(()=>validateBackup({...b,state:{...b.state,records:[{...r,date:'2027-02-31'}]}}));
 });
 test('weeks remain correct across year boundaries',()=>{assert.equal(weekOf('2027-01-03'),1);assert.equal(weekOf('2027-12-02'),48);assert.equal(weekOf('2026-12-31'),0)});
+
+
+test('Malaysia calendar date switches at midnight in MYT, not UTC',()=>{
+ assert.equal(malaysiaDate(new Date('2027-01-10T15:59:59Z')),'2027-01-10');
+ assert.equal(malaysiaDate(new Date('2027-01-10T16:00:00Z')),'2027-01-11');
+});
+test('dashboard has no teaching sessions before or after the supported RPT dates',()=>{
+ for(const date of ['2026-12-29','2027-01-01','2027-12-05','2028-01-02']){
+  const current=dashboardWeek(date,DEFAULT_SLOTS,calendarEvents,rpt);
+  assert.equal(current.week,null);assert.deepEqual(current.days,[]);assert.deepEqual(current.available,[]);
+ }
+ const december=dashboardWeek('2026-12-29',DEFAULT_SLOTS,calendarEvents,rpt);
+ assert.equal(december.start,'2026-12-27');assert.equal(december.end,'2027-01-02');
+});
+test('dashboard groups the remaining actual days, without limiting to four sessions',()=>{
+ const current=dashboardWeek('2027-01-11',DEFAULT_SLOTS,calendarEvents,rpt);
+ assert.equal(current.week,2);assert.equal(current.available.length,8);assert.equal(current.remaining.length,6);
+ assert.deepEqual(current.days.map(d=>d.date),['2027-01-11','2027-01-12','2027-01-13','2027-01-14']);
+ assert.deepEqual(current.days[0].sessions.map(s=>s.id),['ss3b','ss1b']);
+ assert.deepEqual(dashboardWeek('2027-01-15',DEFAULT_SLOTS,calendarEvents,rpt).days,[]);
+ assert.equal(dashboardWeek('2027-01-10',DEFAULT_SLOTS,calendarEvents,rpt).remaining.length,8);
+});
+test('dashboard excludes holiday periods but preserves later teaching days and exams',()=>{
+ assert.deepEqual(dashboardWeek('2027-02-08',DEFAULT_SLOTS,calendarEvents,rpt).days,[]);
+ const first=dashboardWeek('2027-01-03',DEFAULT_SLOTS,calendarEvents,rpt);
+ assert.equal(first.days[0].date,'2027-01-04');
+ const exam=dashboardWeek('2027-03-01',DEFAULT_SLOTS,calendarEvents,rpt);
+ assert.ok(exam.remaining.some(s=>s.kind==='exam'));
+});

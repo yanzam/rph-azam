@@ -5,15 +5,15 @@ import './emerald.css';
 import {holidayPosterEvents,generateHolidayPoster,posterBlob,posterFileName} from './poster.js';
 import {standardCatalog,standardGroups,applyCatalogStandards,activityGroups,appendActivity,activityPreset} from './choices.js';
 import rpt from './data/rpt.json';
-import {DAYS,SUBJECT_NAMES,DEFAULT_SETTINGS,addDays,weekStart,weekOf,dateLabel,dayName,activeEvents,validateSlot,newRecord,applyStandards,defaultImpact,getWeeklySlots,validateBackup,saveClass,removeClass} from './core.js';
+import {DAYS,SUBJECT_NAMES,DEFAULT_SETTINGS,addDays,weekStart,weekOf,dateLabel,dayName,activeEvents,validateSlot,newRecord,applyStandards,defaultImpact,getWeeklySlots,malaysiaDate,dashboardWeek,validateBackup,saveClass,removeClass} from './core.js';
 import {loadState,saveState,downloadJson,KEY} from './store.js';
 import {initPrint,cardSvg,layout,downloadPdf,showPrint,esc} from './print.js';
 
 const icons={image:'M3 3h18v18H3ZM3 17l5-5 4 4 3-4 6 7M9 8a1 1 0 1 1 0-.01',share:'M12 16V3m-5 5 5-5 5 5M5 11v10h14V11',home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',pen:'m15 4 5 5M4 20l4-1L21 6l-5-5L3 14Z',book:'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16',calendar:'M4 5h16v16H4ZM7 2v6M17 2v6M4 10h16',print:'M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v8H6Z',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',arrow:'M4 12h16m-6-6 6 6-6 6',check:'m5 12 4 4L19 6',plus:'M12 4v16M4 12h16',download:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',clock:'M12 8v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',file:'M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h8',grid:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',search:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 6 6',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',copy:'M9 9h12v12H9ZM15 9V3H3v12h6'};
 const icon=(name)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${(icons[name]||icons.file).split('~').map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 const $=(q)=>document.querySelector(q);
-let state,screen='home',week=Math.min(48,Math.max(1,weekOf(new Date().toISOString().slice(0,10)))),editId=null,selected=new Set(),recordFilter={query:'',subject:'',status:''},sourceSubject='sains1',sourceWeek=2,calendarMonth=0,editingSlot=null,editingEvent=null,editingClass=null,backupPending=null,fontsReady=false;
-if(new Date().getFullYear()!==2027)week=2;
+let state,screen='home',week=Math.min(48,Math.max(1,weekOf(malaysiaDate()))),editId=null,selected=new Set(),recordFilter={query:'',subject:'',status:''},sourceSubject='sains1',sourceWeek=2,calendarMonth=0,editingSlot=null,editingEvent=null,editingClass=null,backupPending=null,fontsReady=false;
+let homeRenderedDate='';
 let toastTimer, standardsMode='sk', standardsGroup='', mobileMenuOpen=false, calendarFilter='all', posterResult=null;
 function toast(message,error=false){const el=$('#toast');el.textContent=message;el.className=error?'visible error':'visible';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',error?9000:4000)}
 function persist(){try{saveState(state);return true}catch(e){toast(e.message,true);return false}}
@@ -42,15 +42,17 @@ function render(){
  const views={home:homeView,generate:generateView,records:recordsView,schedule:managementView,rpt:rptView,calendar:calendarView,settings:settingsView,editor:editorView};
  shell((views[screen]||homeView)());if(screen==='editor')updatePreview();
 }
-function homeCalendar(){
- const date=weekStart(week),end=addDays(date,4),month=+date.slice(5,7)-1,first=addDays(date,1-+date.slice(-2)),offset=new Date(first+'T12:00Z').getUTCDay(),last=new Date(Date.UTC(2027,month+1,0)).getUTCDate();
- return `<section class="panel home-calendar"><div class="section-head"><h2>${icon('calendar')} ${new Intl.DateTimeFormat('ms-MY',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(first+'T12:00Z'))}</h2>${button('home-calendar','Takwim','text-btn',`data-month="${month}"`)}</div>
- <div class="mini-calendar" aria-label="Takwim minggu dipilih">${['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'].map(d=>`<span class="mini-weekday">${d}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:last},(_,i)=>{const day=addDays(first,i),events=activeEvents(day,state.events);return `<button class="mini-date ${day>=date&&day<=end?'selected-week':''} ${day===date?'current-day':''} ${events.some(e=>e.type==='holiday')?'has-holiday':''}" data-action="calendar-date" data-date="${day}" aria-label="${esc(dateLabel(day))}" title="${esc(events.map(e=>e.title).join('; ')||dateLabel(day))}">${i+1}</button>`}).join('')}</div></section>`;
+function homeCalendar(today,current){
+ const year=+today.slice(0,4),month=+today.slice(5,7)-1,first=addDays(today,1-+today.slice(-2)),offset=new Date(first+'T12:00Z').getUTCDay(),last=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+ const calendarTarget=year===2027?month:year<2027?0:11;
+ return `<section class="panel home-calendar"><div class="section-head"><h2>${icon('calendar')} ${new Intl.DateTimeFormat('ms-MY',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(first+'T12:00Z'))}</h2>${button('home-calendar',year===2027?'Takwim':'Takwim 2027','text-btn',`data-month="${calendarTarget}"`)}</div>
+ <div class="mini-calendar" aria-label="Takwim bulan semasa">${['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'].map(d=>`<span class="mini-weekday">${d}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:last},(_,i)=>{const day=addDays(first,i),events=activeEvents(day,state.events),classes=`mini-date ${day>=current.start&&day<=current.end?'selected-week':''} ${day===today?'current-day':''} ${events.some(e=>e.type==='holiday')?'has-holiday':''}`,label=esc(dateLabel(day)),title=esc(events.map(e=>e.title).join('; ')||dateLabel(day));return year===2027&&weekOf(day)>=1&&weekOf(day)<=48?`<button class="${classes}" data-action="calendar-date" data-date="${day}" aria-label="${label}" title="${title}">${i+1}</button>`:`<span class="${classes} static-date" aria-label="${label}" title="${title}">${i+1}</span>`}).join('')}</div></section>`;
 }
 function homeView(){
- const slots=weekly(),available=slots.filter(s=>s.kind!=='holiday'),done=available.filter(s=>recordBySlot(s)?.status==='complete').length,drafts=state.records.filter(r=>r.status==='draft').length;
+ const today=malaysiaDate();homeRenderedDate=today;
+ const current=dashboardWeek(today,state.slots,state.events,rpt),available=current.available,done=available.filter(s=>recordBySlot(s)?.status==='complete').length,drafts=available.filter(s=>recordBySlot(s)?.status==='draft').length;
  const recent=[...state.records].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,4);
- const holiday=holidayPosterEvents(state.events).find(e=>e.end>=weekStart(week));
+ const holiday=holidayPosterEvents(state.events).find(e=>e.end>=today);
  const days=holiday?Math.round((new Date(holiday.end+'T12:00Z')-new Date(holiday.start+'T12:00Z'))/86400000)+1:0;
  const demo={subject:'sains1',className:'1A',start:'12:00',end:'13:00',fontSize:8,topic:'SK 1.1 Sains dalam kehidupan',objective:'SP 1.1.1 Huraikan makna sains melalui inkuiri.',activity:'1. Penerangan dan soal jawab.\n2. Pemerhatian secara berpasangan.\n3. Latihan pengukuhan.',impact:defaultImpact(31)};
  const shortcuts=[['#generate','pen','Jana RPH','Berdasarkan SK / Topik','green'],['#schedule','book','Jadual Kelas','Kelas, jadual mengajar','purple'],['#calendar','calendar','Takwim','Cuti & sesi persekolahan','peach'],['','image','Poster Takwim','Jana poster cuti sekolah','blue'],['#records','file','Rekod RPH','Senarai & carian RPH','pink'],['#rpt','book','RPT','Rancangan pengajaran tahunan','olive']];
@@ -58,14 +60,16 @@ function homeView(){
  <h1><span>Selamat datang,</span>Cikgu Azam!</h1><p>Rancang, jana dan urus RPH dengan lebih mudah, teratur dan cepat.</p>${button('nav-generate',`${icon('plus')} Cipta RPH`,'primary')}</div></section>
  <div class="quick-grid">${shortcuts.map(([href,ic,name,description,color])=>{const body=`${icon(ic)}<span><b>${name}</b><small>${description}</small></span>`;return href?`<a class="quick q-${color}" href="${href}">${body}</a>`:`<button class="quick q-${color}" data-action="nav-posters">${body}</button>`}).join('')}</div>
  <div class="home-dashboard">
- <section class="panel home-schedule"><div class="section-head"><h2>${icon('calendar')} Jadual Mengajar Minggu Ini</h2></div>${toolbar()}<div class="compact-slots">${slots.slice(0,4).map((s,i)=>`<div class="compact-slot slot-color-${i+1}"><span class="schedule-time">${s.start}–${s.end}</span><div class="schedule-info"><strong>${esc(s.className)} · ${esc(SUBJECT_NAMES[s.subject])}</strong><small>${esc(DAYS[s.day])}, ${dateLabel(s.date,true)} · ${esc(s.label)}</small>${badge(recordBySlot(s)?.status||s.kind)}</div></div>`).join('')||empty('Belum ada jadual','Daftarkan sesi mengajar dalam Jadual Kelas.')}</div><a href="#generate" class="home-list-link">Lihat semua sesi ${icon('arrow')}</a></section>
+ <section class="panel home-schedule"><div class="section-head"><h2>${icon('calendar')} Jadual Mengajar Minggu Ini</h2></div><div class="home-week-range"><span>${dateLabel(current.start,true)} – ${dateLabel(current.end,true)}</span>${current.week!==null?`<span class="home-week-number">M${String(current.week).padStart(2,'0')}</span>`:''}</div>
+ <div class="compact-slots">${current.days.length?current.days.map(({date,sessions})=>`<section class="home-day-group" aria-label="${dayName(date)}, ${dateLabel(date)}"><div class="home-day-divider"><h3>${dayName(date)} <small>${dateLabel(date,true)}</small></h3>${date===today?'<span class="home-today">Hari ini</span>':''}</div>${sessions.map(s=>`<div class="compact-slot ${s.subject}"><span class="schedule-time">${s.start}–${s.end}</span><div class="schedule-info"><strong>${esc(s.className)} · ${esc(SUBJECT_NAMES[s.subject])}</strong><small>${esc(s.label)}</small>${badge(recordBySlot(s)?.status||s.kind)}</div></div>`).join('')}</section>`).join(''):empty(available.length?'Tiada kelas lagi minggu ini':'Tiada kelas minggu ini',current.week===null?(today<weekStart(1)?'Sesi RPT 2027 belum bermula.':'Sesi RPT 2027 telah tamat.'):available.length?'Semua sesi minggu ini telah berlalu.':'Tiada sesi PdP mengikut jadual dan takwim minggu ini.')}</div>
+ ${current.week!==null?button('view-current-week',`Lihat semua sesi ${icon('arrow')}`,'text-btn home-list-link',`data-week="${current.week}"`):''}</section>
  <div class="home-stack"><section class="panel home-summary"><div class="section-head"><h2>${icon('grid')} Ringkasan</h2></div><div class="summary-cards">
  <a href="#records" class="sum-card">${icon('file')}<strong>${state.records.length}</strong><small>RPH Disimpan</small></a>
  <a href="#schedule" class="sum-card">${icon('book')}<strong>${Object.keys(state.settings.classCounts).length}</strong><small>Kelas</small></a>
  <a href="#schedule" class="sum-card">${icon('calendar')}<strong>${state.slots.length}</strong><small>Jadual Mingguan</small></a></div>
  <div class="summary-line"><span>${done} / ${available.length} RPH lengkap</span><span>${drafts} draf</span></div><div class="summary-progress" role="progressbar" aria-label="RPH lengkap minggu ini" aria-valuemin="0" aria-valuemax="${Math.max(available.length,1)}" aria-valuenow="${done}"><i style="width:${available.length?Math.round(done/available.length*100):0}%"></i></div></section>
  <section class="panel home-recent"><div class="section-head"><h2>${icon('file')} RPH Terkini</h2><a class="text-link" href="#records">Lihat semua</a></div>${recent.length?recent.map(r=>`<button class="recent-row" data-action="edit" data-id="${r.id}"><span class="subject-icon ${r.subject}">${icon('file')}</span><span><strong>${esc(r.className)} · ${esc(rpt.find(s=>s.id===r.subject)?.name||'')}</strong><small>${esc(r.topic.split('\n')[0]||'RPH baharu')} · ${dateLabel(r.date,true)}</small></span>${badge(r.status)}</button>`).join(''):empty('Belum ada RPH','Pilih minggu dan jana draf daripada jadual mengajar.',button('nav-generate','Jana RPH pertama','outline'))}</section></div>
- <div class="home-stack calendar-stack">${homeCalendar()}<section class="panel home-holiday"><div class="section-head"><h2>${icon('calendar')} Cuti Sekolah Akan Datang</h2></div>${holiday?`<div class="holiday-body"><strong>${esc(holiday.title)}</strong><small>${dateLabel(holiday.start,true)}${holiday.start===holiday.end?'':' – '+dateLabel(holiday.end,true)} (${days} hari)</small>${button('holiday-poster',`${icon('image')} Poster cuti`,'outline',`data-id="${esc(holiday.id)}"`)}</div>`:'<p class="muted">Tiada cuti seterusnya dalam takwim 2027.</p>'}</section></div></div>
+ <div class="home-stack calendar-stack">${homeCalendar(today,current)}<section class="panel home-holiday"><div class="section-head"><h2>${icon('calendar')} Cuti Sekolah Akan Datang</h2></div>${holiday?`<div class="holiday-body"><strong>${esc(holiday.title)}</strong><small>${dateLabel(holiday.start,true)}${holiday.start===holiday.end?'':' – '+dateLabel(holiday.end,true)} (${days} hari)</small>${button('holiday-poster',`${icon('image')} Poster cuti`,'outline',`data-id="${esc(holiday.id)}"`)}</div>`:'<p class="muted">Tiada cuti seterusnya dalam takwim 2027.</p>'}</section></div></div>
  <details class="sample-card panel"><summary>Contoh cetakan buku rekod</summary><div class="paper-demo">${fontsReady?cardSvg(demo):"Memuatkan pratonton…"}</div></details><section class="tips-strip"><span class="tip-icon">${icon('print')}</span><div><strong>Cetakan tepat untuk buku rekod</strong><p>Petak 7.7 cm lebar × 7.2 cm tinggi, termasuk kepala. Pilih A4 dan skala 100% semasa mencetak.</p></div><span class="tag">6 PETAK / A4</span></section>`;
 }
 function generateView(){
@@ -226,6 +230,7 @@ function action(name,d){
   case 'activity-preset':saveEditorChange(r,'activity',activityPreset(r.subject));break;
   case 'clear-activity':saveEditorChange(r,'activity','');break;
   case 'nav-generate':go('generate');break;
+  case 'view-current-week':week=+d.week;go('generate');break;
   case 'nav-posters':calendarFilter='year-holidays';go('calendar');break;
   case 'home-calendar':calendarMonth=+d.month;calendarFilter='all';go('calendar');break;
   case 'back-records':go('records');break;
@@ -314,6 +319,12 @@ function bind(){
 }
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&mobileMenuOpen)closeMobileMenu()});
 window.addEventListener('hashchange',()=>{const next=location.hash.slice(1)||'home';screen=pageFor(next);mobileMenuOpen=false;render();window.scrollTo(0,0)});
+// Refresh the dashboard when a new day starts, even if it stays open overnight.
+function refreshDashboardDate(){
+ if(state&&screen==='home'&&homeRenderedDate&&homeRenderedDate!==malaysiaDate()&&!$('#modal')?.open)render();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDashboardDate()});
+setInterval(refreshDashboardDate,60000);
 window.addEventListener('storage',e=>{if(e.key===KEY){toast('Rekod berubah dalam tab lain. Muat semula halaman sebelum menyunting.',true)}});
 try{
  state=loadState();screen=pageFor(location.hash.slice(1)||'home');if(screen==='editor')screen='records';render();
