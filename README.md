@@ -4,7 +4,7 @@ Aplikasi RPH untuk Sains Tingkatan 1 dan 3, Matematik Tingkatan 1 dan Sejarah Ti
 
 ## Penggunaan
 
-1. Semak **Kelas & Jadual Mengajar** dan **Takwim 2027**.
+1. Semak **Jadual Kelas** dan **Takwim 2027**.
 2. Pilih minggu pada **Jana RPH**. Jana satu sesi, satu hari atau seminggu.
 3. Buka draf, pilih SP mengikut SK, topik/subtopik atau minggu RPT. Pilihan SK/topik merangkumi seluruh RPT subjek. Pilih aktiviti daripada senarai atau taip sendiri, kemudian semak nombor SK/SP, aktiviti dan impak.
 4. Pastikan semua teks muat, kemudian **Tandakan lengkap**.
@@ -16,7 +16,7 @@ Ayat impak lalai: `__ daripada 31 pelajar dapat mencapai objektif pembelajaran.`
 
 ## Data dan sandaran
 
-Semua rekod, jadual dan tetapan disimpan dalam `localStorage` pelayar (`rph-azam-v1`). Tiada muat naik Google Drive atau rekod RPH ke GitHub. Eksport/import JSON dalam **Tetapan** untuk sandaran atau pertukaran peranti. Import mengesahkan format dan memuat turun salinan sebelum menggantikan data. Fail PDF boleh dimuat turun semula daripada rekod pada peranti yang sama.
+Rekod, jadual dan tetapan disimpan pada backend Google Sheets peribadi RPH Azam, bukan GitHub. Selepas log masuk dan pemuatan pertama secara online, pengguna boleh bekerja offline dengan cache sementara dan jurnal perubahan IndexedDB. Aplikasi menghantar perubahan secara automatik apabila sambungan kembali semasa aplikasi dibuka atau dibuka semula. Status sambungan berada di bahagian bawah. Konflik rekod antara peranti dimaklumkan supaya data tidak ditimpa secara senyap. Eksport/import JSON dalam **Tetapan** menyediakan sandaran tambahan.
 
 Data kurikulum dalam `src/data/rpt.json` ditranskripsi secara automatik daripada empat DOCX asal; 48 minggu setiap subjek, 327 entri SP termasuk entri sambungan. Teks SP ialah **ringkasan dalam RPT**, bukan dakwaan petikan penuh DSKP. Kod gabungan seperti `1.2.7–1.2.8` dikekalkan. Bagi Sejarah, kod SK diperoleh daripada induk kod SP; nombor subtopik buku tidak dianggap kod SK dan tajuk SK rasmi tidak direka. Acara dalam `src/calendar.js` disemak dengan imej takwim YIK 2027. Peperiksaan calon tertentu ialah catatan sahaja.
 
@@ -39,7 +39,7 @@ Fon Noto Sans disertakan di bawah SIL Open Font License; lihat `public/fonts/OFL
 
 ## Pengurusan kelas
 
-Menu **Kelas & Jadual Mengajar** membolehkan tambah, sunting nama/bilangan pelajar dan padam kelas. Nama yang ditukar dikemas kini dalam jadual; rekod RPH lama kekal. Kelas yang masih mempunyai sesi jadual perlu dikeluarkan daripada jadual sebelum dipadam. Pilihan kelas tersedia dalam borang jadual dan RPH. Tema turquoise menggunakan kad pastel dan butang bergradasi berpandukan gaya RPH Ustazah Azyan; format cetakan kekal.
+Menu **Jadual Kelas** membolehkan tambah, sunting nama/bilangan pelajar dan padam kelas. Nama yang ditukar dikemas kini dalam jadual; rekod RPH lama kekal. Kelas yang masih mempunyai sesi jadual perlu dikeluarkan daripada jadual sebelum dipadam. Pilihan kelas tersedia dalam borang jadual dan RPH. Tema turquoise menggunakan kad pastel dan butang bergradasi berpandukan gaya RPH Ustazah Azyan; format cetakan kekal.
 
 
 
@@ -47,6 +47,6 @@ Pilihan SP merentas minggu dikekalkan ketika menukar penapis, tanpa mengubah tar
 
 ## Takwim dan poster cuti
 
-Takwim menyediakan pilihan semua acara, cuti bulan ini, peperiksaan dan cuti setahun. Butang **Poster** pada acara cuti membuka pratonton poster PNG (1080 × 1350, nisbah 4:5) dengan tarikh sebenar acara. Poster boleh dimuat turun tanpa perkhidmatan luar; butang kongsi disediakan pada pelayar/peranti yang menyokong perkongsian fail. Poster MTAQ menggunakan dua logo daripada bahan sekolah yang dibekalkan. Susunan **Kelas & Jadual Mengajar** memaparkan jadual dahulu dan senarai kelas selepasnya.
+Takwim menyediakan pilihan semua acara, cuti bulan ini, peperiksaan dan cuti setahun. Butang **Poster** pada acara cuti membuka pratonton poster PNG (1080 × 1350, nisbah 4:5) dengan tarikh sebenar acara. Poster boleh dimuat turun tanpa perkhidmatan luar; butang kongsi disediakan pada pelayar/peranti yang menyokong perkongsian fail. Poster MTAQ menggunakan dua logo daripada bahan sekolah yang dibekalkan. Susunan **Jadual Kelas** memaparkan jadual dahulu dan senarai kelas selepasnya.
 
 UI menggunakan Plus Jakarta Sans; poster turut menggunakan Fredoka, semuanya disertakan dengan lesen SIL Open Font License dalam `public/fonts/`. Format PDF kekal menggunakan Noto Sans.

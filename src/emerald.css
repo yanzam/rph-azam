@@ -289,11 +289,32 @@
   .top-profile strong {font-size:11px;}
 }
 
-/* Online storage: compact, unobtrusive status on desktop and phone. */
-.cloud-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 24px;background:#edf7f2;color:#286a53;font-size:.82rem;font-weight:600;border-bottom:1px solid #d6e9df;flex-wrap:wrap}
-.cloud-strip.error,.cloud-strip.conflict,.cloud-strip.auth{background:#fff2e4;color:#914b12;border-color:#edcfad}
-.cloud-strip .btn{min-height:30px;padding:4px 8px;font-size:.78rem}
-.cloud-strip #cloud-sync-actions{display:flex;flex-wrap:wrap;gap:3px}
+/* A single compact server indicator at the bottom, above mobile navigation. */
+.cloud-strip{position:fixed;inset:auto 0 0 254px;z-index:25;display:flex;align-items:center;justify-content:center;gap:8px;min-height:28px;padding:4px 12px;background:#fff;border-top:1px solid #e0e8e4;color:#63756e;font-size:11px;line-height:1.3;font-weight:650;box-shadow:0 -2px 9px #173d3509}
+.cloud-status-line{display:flex;align-items:center;gap:6px;min-width:0}
+.cloud-dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;background:#879890;border-radius:50%}
+.cloud-strip.saved{color:#216c54}
+.cloud-strip.saved .cloud-dot{background:#169967}
+.cloud-strip.connecting .cloud-dot,.cloud-strip.saving .cloud-dot{background:#c39439}
+.cloud-strip.offline,.cloud-strip.error,.cloud-strip.conflict,.cloud-strip.auth{color:#926022}
+.cloud-strip.offline .cloud-dot,.cloud-strip.error .cloud-dot,.cloud-strip.conflict .cloud-dot,.cloud-strip.auth .cloud-dot{background:#c68136}
+.cloud-strip .btn{min-height:23px;padding:3px 6px;font-size:10.5px;white-space:nowrap}
+.cloud-strip #cloud-sync-actions{display:flex;gap:2px;flex-shrink:0}
+.cloud-strip #cloud-sync-actions:empty{display:none}
+.workspace:has(.cloud-strip) .app-footer{padding-bottom:40px}
+@media (max-width:1240px){.cloud-strip{left:220px}}
+@media (max-width:950px){.cloud-strip{left:190px}}
+@media (max-width:650px){
+ .greeting{width:100%;max-width:100%}
+ .greeting h1{max-width:100%;white-space:nowrap;font-size:clamp(26px,7.9vw,31px)}
+ .greeting h1 span{white-space:nowrap}
+ .cloud-strip{left:0;bottom:calc(83px + env(safe-area-inset-bottom,0px));min-height:24px;padding:4px 9px;font-size:10.5px;background:#fff}
+ .cloud-strip .btn{min-height:22px;font-size:10px;padding:2px 5px}
+ .workspace:has(.cloud-strip) .app-footer{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+ body:has(.cloud-strip) #toast{bottom:calc(125px + env(safe-area-inset-bottom,0px))}
+ body:has(.sidebar.menu-open):has(.cloud-strip) #toast{bottom:calc(335px + env(safe-area-inset-bottom,0px))}
+}
+@media print{.cloud-strip{display:none!important}}
 .cloud-login{display:grid;min-height:100dvh;place-items:center;padding:24px;background:#eff5f1}
 .cloud-login-card{width:min(100%,420px);padding:30px;text-align:center;box-shadow:0 14px 50px #194c3320;border-radius:24px}
 .cloud-login-card img{display:block;width:76px;height:76px;margin:0 auto 12px;border-radius:50%;object-fit:contain}
@@ -302,4 +323,4 @@
 .cloud-login-card form{text-align:left;margin:20px 0 8px}
 .cloud-login-card small{display:block;color:#596d63;margin-top:14px}
 #cloud-login-error,#cloud-reauth-error{color:#a63a2a;font-size:.88rem}
-@media(max-width:650px){.cloud-strip{padding:6px 12px;font-size:.75rem}.cloud-login-card{padding:22px}}
+@media(max-width:650px){.cloud-login-card{padding:22px}}

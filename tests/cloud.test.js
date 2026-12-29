@@ -34,3 +34,39 @@ test('autosave coalesces updates and retries same request after failure',async()
  q.enqueue({a:1});q.enqueue({a:2});await q.flush();assert.equal(q.busy,true);assert.equal(calls[0].state.a,2);const id=calls[0].requestId;
  fail=false;q.retry();await new Promise(r=>setTimeout(r,10));assert.equal(calls[1].requestId,id);assert.equal(q.revision,1);assert.equal(q.busy,false)
 });
+
+import {mergeSnapshots} from '../src/cloud.js';
+test('offline changes merge with unrelated remote records, retaining deletions and settings',()=>{
+ const base=freshState();
+ base.records=[{id:'local',topic:'asal'},{id:'remote',topic:'asal'},{id:'hapus',topic:'buang'}];
+ const local=structuredClone(base),remote=structuredClone(base);
+ local.records[0].topic='offline';local.records=local.records.filter(x=>x.id!=='hapus');local.settings.teacher='Cikgu Azam';
+ remote.records[1].topic='server';remote.settings.school='MTAQ baharu';
+ const merged=mergeSnapshots(base,local,remote);
+ assert.deepEqual(merged.records.map(r=>[r.id,r.topic]),[['local','offline'],['remote','server']]);
+ assert.equal(merged.settings.teacher,'Cikgu Azam');assert.equal(merged.settings.school,'MTAQ baharu');
+});
+test('conflicting edits to same RPH are never overwritten',()=>{
+ const base=freshState();base.records=[{id:'same',topic:'asal'}];
+ const a=structuredClone(base),b=structuredClone(base);a.records[0].topic='offline';b.records[0].topic='server';
+ assert.throws(()=>mergeSnapshots(base,a,b),{code:'CONFLICT'});
+});
+test('offline queued state is checkpointed, survives restore, and uploads when available',async()=>{
+ let connected=false,saved,uploaded=null,rev=5;const base=freshState();
+ const Q=()=>new SaveQueue(async(_,p)=>{uploaded=p.state;return {revision:++rev}},()=>{}, {isOnline:()=>connected,checkpoint:async s=>{saved=structuredClone(s)}});
+ let q=Q();await q.setBase(base,rev);const local=structuredClone(base);local.records.push({id:'offline'});
+ q.enqueue(local);await new Promise(r=>setTimeout(r,10));assert.ok(saved.pending);assert.equal(uploaded,null);
+ q=Q();q.restore(saved);assert.equal(q.working.records[0].id,'offline');connected=true;q.retry();
+ await new Promise(r=>setTimeout(r,30));assert.equal(uploaded.records[0].id,'offline');assert.equal(q.revision,6);assert.equal(saved.pending,null);assert.equal(saved.flight,null);
+});
+test('save queue auto-merges independent changes when server revision advances',async()=>{
+ const base=freshState();base.records=[{id:'a',topic:'asal'},{id:'b',topic:'asal'}];let remote=structuredClone(base),revision=2;remote.records[1].topic='server';
+ let local=structuredClone(base);local.records[0].topic='offline';let merged;
+ const q=new SaveQueue(async(action,p)=>{
+  if(action==='state.load')return {state:remote,revision};
+  if(p.revision!==revision){const e=Error('conflict');e.code='CONFLICT';throw e}
+  remote=p.state;return {revision:++revision};
+ },()=>{}, {onMerge:v=>merged=v});
+ await q.setBase(base,1);q.enqueue(local);await q.flush();await new Promise(r=>setTimeout(r,30));
+ assert.equal(remote.records[0].topic,'offline');assert.equal(remote.records[1].topic,'server');assert.deepEqual(merged,remote);assert.equal(q.busy,false);
+});
