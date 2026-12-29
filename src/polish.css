@@ -1,0 +1,215 @@
+/* Local variable fonts: typography follows the companion RPH app, without changing the print font. */
+@font-face{font-family:"Plus Jakarta Sans";src:url('/fonts/plus-jakarta-sans.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:Fredoka;src:url('/fonts/fredoka.woff2') format('woff2');font-style:normal;font-weight:300 700;font-display:swap}
+@font-face{font-family:"Dancing Script";src:url('/fonts/dancing-script.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+
+@media screen{
+ :root{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.55;font-weight:450;letter-spacing:0;color:#234447;background:#f4f9f8;--green:#197b7d;--dark:#194b51;--muted:#577578;--line:#dbe9e6;--shadow:0 3px 14px #20535308;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"ss01","cv11"}
+ body{background:radial-gradient(circle at 100% 0%,#e6f4f1 0,transparent 44%),#f4f9f8}
+ button,input,select,textarea{font-family:inherit}
+ h1,h2,h3{letter-spacing:-.025em;color:#194b51;line-height:1.3}
+ h1{font-size:30px;font-weight:750;margin-bottom:7px}
+ h2{font-size:19px;font-weight:720}h3{font-size:16px;font-weight:700}
+ .muted{font-size:13px;color:#5e777a;line-height:1.6}
+ .hint{font-size:12px;line-height:1.65;color:#668184}
+ small{font-size:12px;line-height:1.5;color:#59797b}
+ .eyebrow{font-size:10px;letter-spacing:.09em;font-weight:700;color:#5c898a;margin-bottom:7px}
+ .page-head{margin-bottom:24px}
+ .page-head p:last-child{font-size:13px}
+ .panel,.lesson-card,.stat{border:1px solid #dce9e6;background:#fff;border-radius:18px;box-shadow:0 3px 16px #1c595909}
+ .panel{padding:23px}
+ .section-head h2{font-size:18px}
+ .section-head{gap:12px}
+ .btn{font-size:13px;font-weight:650;gap:8px;min-height:40px;padding:10px 15px;border-radius:11px}
+ .btn.primary{background:linear-gradient(145deg,#349997,#197d83);border-color:#208285;box-shadow:0 4px 11px #207e8022;color:#fff}
+ .btn.primary:hover{background:#167578}
+ .btn.outline{border-color:#d2e5e1;color:#22777a}
+ .btn.text-btn{font-size:12px;padding:6px 9px;min-height:34px}
+ .icon-btn{height:38px;min-width:38px}
+ .text-link{font-size:12px;font-weight:700;color:#237d7f}
+ label,.textarea-label{font-size:13px;font-weight:630;gap:7px;color:#355b60}
+ input,select,textarea{font-size:14px;font-weight:450;line-height:1.5;border:1px solid #d2e4df;border-radius:11px;padding:10px 12px;color:#244e54;background:white}
+ textarea{line-height:1.65}
+ .badge{font-size:11px;font-weight:650;border-radius:8px;padding:4px 9px;white-space:nowrap}
+ .badge.holiday{background:#fdebe2;color:#9a522f}
+ .notice{font-size:12px;line-height:1.65;border-radius:13px}
+ .sidebar{padding:25px 16px 19px;border-color:#e0ece8;width:250px}
+ .workspace{margin-left:250px}
+ .brand{font-family:Fredoka,"Plus Jakarta Sans",sans-serif;letter-spacing:.01em;font-size:27px;font-weight:550;color:#23676b;margin-bottom:30px}
+ .brand b{font-weight:650}
+ .brand small{font-family:"Plus Jakarta Sans",sans-serif;letter-spacing:.07em;font-size:8px;font-weight:650;line-height:1.3}
+ .azam-logo{width:46px;height:46px;border:2px solid #fff;border-radius:14px;box-shadow:0 0 0 1px #d6e9e4,0 5px 12px #24595718}
+ .nav-item{font-size:13px;font-weight:590;padding:8px 11px;gap:11px;min-height:46px;color:#4b686c}
+ .nav-icon{background:#f0f6f4;color:#4a8582;border-radius:10px;flex:0 0 31px}
+ .nav-item.active{background:#e1f2ec;box-shadow:none;color:#176b6c;font-weight:700}
+ .nav-item.active .nav-icon{background:#cae9df;color:#167577}
+ .nav-item.nav-create{background:linear-gradient(125deg,#3b9d98,#208186);color:#fff;box-shadow:0 4px 12px #237e801f}
+ .nav-item.nav-create.active{box-shadow:0 0 0 3px #dcefe9,0 4px 12px #237e801f}
+ .nav-label{font-size:10px;letter-spacing:.08em;color:#789091}
+ .nav-secondary{margin-top:20px;border-color:#e8f0ee}
+ .profile strong{font-size:12px;font-weight:650;color:#36585c}
+ .profile small{font-size:11px}
+ .profile{border-color:#e2edeb}
+ .topbar{background:#f9fcfbe8;border-color:#e0ece8;backdrop-filter:blur(12px)}
+ .breadcrumb{font-size:12px;color:#527578}
+ .session-badge{font-size:11px;background:#e7f4ef;border-color:#d2e9e3;color:#357a77;padding:7px 11px;border-radius:9px}
+ .welcome{min-height:290px;background:radial-gradient(circle at 77% 48%,#ffffffce,transparent 35%),linear-gradient(120deg,#e7f5ef 0%,#ceebe3 57%,#b6dbdc 100%);border:1px solid #fff;border-radius:22px;box-shadow:0 7px 25px #2159560f}
+ .greeting{padding:34px 5%;width:66%}
+ .greeting h1{font-size:clamp(28px,3.3vw,40px);font-weight:750;color:#215c60;line-height:1.23;letter-spacing:-.035em}
+ .greeting p{font-size:14px;color:#3f7474}
+ .greeting .progress-text{font-size:14px;font-weight:650}
+ .week-label{font-size:11px;letter-spacing:.06em;color:#337e7c;background:#ffffffc7}
+ .greeting .btn{padding:11px 18px;min-height:44px}
+ .azam-portrait{right:7%;height:97%;max-width:37%}
+ .stat{padding:19px 15px;align-items:center;gap:12px}
+ .stat small{font-size:11px;line-height:1.45;font-weight:550;margin-bottom:6px;color:#567879}
+ .stat strong{font-size:28px;line-height:1.15;font-weight:730;color:#237b7d;letter-spacing:-.04em}
+ .stat em{font-size:11px;color:#729090;font-weight:500}
+ .stat>svg{background:#e2f3eb;color:#328c86}
+ .compact-slot strong,.recent-row strong{font-size:13px;font-weight:650}
+ .compact-slot small,.recent-row small{font-size:11px}
+ .day-block{font-size:11px}
+ .day-block b{font-size:20px}
+ .empty h3{font-size:15px}.empty p{font-size:12px;line-height:1.6}
+ .sample-card summary{font-size:14px}
+ .tips-strip strong{font-size:13px}.tips-strip p{font-size:11px}
+ .lesson-card h3{font-size:24px;font-weight:720}
+ .lesson-card h3 span,.lesson-topic,.time{font-size:13px}
+ .subject-chip{font-size:11px}
+ .lesson-bottom small,.event-note{font-size:11px}
+ .day-heading h2{font-size:17px}
+ .day-heading h2 span{font-size:12px}
+ .standard-option{font-weight:450}
+ .picker-panel .standard-option{font-size:13px;line-height:1.6}
+ .picker-panel .standard-option b{font-weight:700}
+ .picker-panel .standard-option small{font-size:11px}
+ .choice-tabs button{font-size:12px;font-weight:650}
+ .picked-chip{font-size:11px}
+ .activity-picker label{font-size:13px}
+ .line-count{font-size:11px}
+ .management-heading h2{font-size:22px;font-weight:720}
+ .management-section{margin-top:24px}
+ .management-section:first-of-type{margin-top:0}
+ .management-section .schedule-layout{grid-template-columns:minmax(0,2.25fr) minmax(260px,1fr);gap:18px}
+ .management-section .schedule-day h3{font-size:13px;font-weight:700}
+ .management-section .schedule-grid{gap:9px}
+ .management-section .schedule-slot{padding:11px 8px;border-radius:11px}
+ .management-section .schedule-slot strong{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+ .management-section .schedule-slot small,.management-section .schedule-slot span{font-size:11px;line-height:1.45}
+ .management-section .class-card{border-radius:14px;padding:17px;background:#f6fbf9}
+ .management-section .class-card h3{font-size:21px}
+ .management-section .class-card p{font-size:12px}
+ .management-section .class-card .btn{font-size:12px;padding:7px 9px;min-height:34px}
+ .calendar-layout{gap:18px}
+ .calendar-date{border-radius:10px;background:#f8fbfa;border-color:#e2edeb;color:#31565a}
+ .calendar-date strong{font-size:14px;font-weight:700}
+ .calendar-date small{font-size:10px;color:inherit;line-height:1.35}
+ .calendar-date.holiday{background:#fff0e6;border-color:#f4ddca;color:#995a35}
+ .calendar-date.exam{background:#ececf8;border-color:#dfdef0;color:#655388}
+ .calendar-date.note{background:#f2edf6;border-color:#e6dff0;color:#705982}
+ .weekday{font-size:11px;font-weight:650}
+ .legend{font-size:11px;color:#557779}
+ .calendar-events .section-head{margin-bottom:8px}
+ .calendar-events .section-head .hint{margin:5px 0 0}
+ .calendar-filters{max-width:640px;margin:12px 0 10px}
+ .event-row{gap:14px;padding:13px 0;border-bottom:1px solid #e6efec}
+ .event-type{flex:0 0 105px}
+ .event-info{flex:1;min-width:0}
+ .event-row strong{font-size:14px;font-weight:650;display:block;overflow-wrap:anywhere;color:#315b60}
+ .event-row small{font-size:12px;margin-top:4px}
+ .event-tools{display:flex;gap:6px;align-items:center;flex-shrink:0}
+ .poster-button{min-height:36px;font-size:12px;padding:7px 11px;background:#f6fbf8}
+ .poster-button svg{width:17px;height:17px}
+ .calendar-source{margin:16px 0 0}
+ #event-form{scroll-margin-top:85px}
+ .poster-dialog{width:min(650px,95vw);max-width:95vw;min-width:0;max-height:94dvh;overflow:auto;border:1px solid #dcebe7;border-radius:19px;box-shadow:0 20px 70px #153f3d50}
+ .poster-dialog .modal-header{padding:15px 18px;border-color:#e2edeb}
+ .poster-dialog .modal-header h2{font-size:16px}
+ .poster-content{padding:17px 20px 20px;background:#f5faf8}
+ .poster-actions{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+ .poster-actions strong{display:block;font-size:14px}
+ .poster-actions small{font-size:11px;margin-top:3px}
+ .poster-actions .actions{flex-shrink:0}
+ .poster-actions button[hidden]{display:none}
+ .poster-preview{text-align:center;min-height:160px;display:grid;place-items:center}
+ .poster-preview img{display:block;width:min(100%,455px);height:auto;border:1px solid #cce8df;border-radius:8px;box-shadow:0 7px 23px #24665916}
+ .poster-preview p{font-size:13px;margin:0;padding:15px}
+ .app-footer{font-size:11px}
+}
+@media screen and (min-width:651px) and (max-width:1150px){
+ .sidebar{width:215px;padding:22px 12px}.workspace{margin-left:215px}
+ .brand{font-size:23px}.brand small{font-size:7px}.nav-item{font-size:12px}
+ .management-section .schedule-layout{grid-template-columns:1fr}
+ .stat{padding:15px 11px}
+}
+@media screen and (min-width:651px) and (max-width:900px){
+ .sidebar{width:190px;padding:21px 10px}.workspace{margin-left:190px}
+ .brand{font-size:20px;gap:7px}.azam-logo{width:36px;height:36px}.brand small{font-size:6px}
+ .nav-item{font-size:11px;gap:8px}.nav-icon{flex-basis:26px;height:26px}
+ .welcome{min-height:240px}.greeting{padding:27px 4%;width:68%}.azam-portrait{right:3%;max-width:35%}
+}
+@media screen and (max-width:650px){
+ :root{font-size:15px}
+ .sidebar{width:100%;padding:0 9px env(safe-area-inset-bottom,0px);border-top:1px solid #dbeae6;box-shadow:0 -5px 24px #2457500d}
+ .workspace{margin-left:0}
+ .workspace main{padding:21px 15px 25px}
+ .topbar{height:58px;padding:0 15px}
+ .mobile-brand{font-family:Fredoka,"Plus Jakarta Sans",sans-serif;font-weight:550;font-size:21px;letter-spacing:0}
+ .mobile-brand .azam-logo{width:32px;height:32px}
+ .session-badge{font-size:10px;padding:0;border:0;background:none}
+ .nav-primary .nav-item,.mobile-more{padding:3px 2px;gap:3px;font-size:10px;font-weight:650}
+ .nav-primary .nav-icon,.mobile-more .nav-icon{flex:0 0 31px}
+ .nav-secondary .nav-item{font-size:13px}
+ h1{font-size:26px;line-height:1.26}h2,.section-head h2{font-size:18px}
+ .page-head{margin-bottom:19px}
+ .page-head .actions{justify-content:flex-start}
+ .page-head .btn{padding:9px 13px;font-size:12px}
+ .panel{padding:17px}
+ .section-head{gap:8px}
+ .welcome{min-height:252px}
+ .greeting{padding:23px 15px;width:100%}
+ .greeting h1{font-size:clamp(22px,5.7vw,29px);line-height:1.24;max-width:64%}
+ .greeting p{font-size:11px;max-width:61%}
+ .greeting .progress-text{font-size:12px}
+ .greeting .btn{min-height:40px;padding:10px 13px;font-size:12px}
+ .week-label{font-size:10px;letter-spacing:.045em}
+ .azam-portrait{right:-4%;max-width:44%;height:90%;bottom:0}
+ .stats{gap:10px}
+ .stat{padding:13px;gap:9px}
+ .stat small{font-size:10px}.stat strong{font-size:25px}.stat em{font-size:10px}
+ .stat>svg{width:15px;height:15px;padding:6px}
+ .badge{font-size:10px;padding:4px 7px}
+ .btn{font-size:12px;padding:10px 12px}
+ input:not([type="checkbox"]),select,textarea{font-size:16px;min-height:42px;padding:9px 10px}
+ label,.textarea-label{font-size:12px}
+ .hint{font-size:12px}
+ .choice-tabs button{font-size:11px;padding:7px 5px}
+ .picker-panel .standard-option{font-size:12px}
+ .management-section .schedule-layout{grid-template-columns:1fr}
+ .management-section .class-card{padding:13px}
+ .management-section .class-card .btn{font-size:11px;padding:7px}
+ .management-section .schedule-slot{padding:12px}
+ .management-section .schedule-slot strong{font-size:20px}
+ .management-heading h2{font-size:20px}
+ .calendar-layout{gap:0}
+ .calendar-layout>.panel{padding:14px}
+ .calendar-grid{gap:4px}
+ .calendar-date{min-height:60px;padding:5px 3px}
+ .calendar-date strong{font-size:12px}.calendar-date small{font-size:7px;line-height:1.35}
+ .weekday{font-size:9px}
+ .calendar-filters{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .calendar-filters button{font-size:12px;min-height:36px}
+ .event-row{display:grid;grid-template-columns:1fr auto;gap:6px 8px;padding:13px 0}
+ .event-info{grid-column:1/-1;grid-row:1}
+ .event-row strong{font-size:13px}.event-row small{font-size:11px}
+ .event-type{grid-column:1;grid-row:2}.event-tools{grid-column:2;grid-row:2}
+ .event-tools .btn{min-height:34px;font-size:11px}
+ .poster-content{padding:12px}
+ .poster-dialog .modal-header{padding:12px 14px}
+ .poster-actions{gap:9px}
+ .poster-actions .actions{width:100%}
+ .poster-actions .btn{flex:1;min-height:42px}
+ .poster-preview img{width:100%}
+ .poster-dialog{max-height:91dvh}
+ .app-footer{font-size:10px}
+}

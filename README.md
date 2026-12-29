@@ -44,3 +44,9 @@ Menu **Kelas & Jadual Mengajar** membolehkan tambah, sunting nama/bilangan pelaj
 
 
 Pilihan SP merentas minggu dikekalkan ketika menukar penapis, tanpa mengubah tarikh sesi. Aktiviti yang dipilih ditambah ke teks secara berurutan; set cadangan menggantikan teks aktiviti. Semua medan kekal boleh disunting. Menu di telefon mempunyai pautan utama dan menu Lagi untuk pengurusan. Pautan lama #classes terus membuka halaman gabungan.
+
+## Takwim dan poster cuti
+
+Takwim menyediakan pilihan semua acara, cuti bulan ini, peperiksaan dan cuti setahun. Butang **Poster** pada acara cuti membuka pratonton poster PNG (1080 × 1350, nisbah 4:5) dengan tarikh sebenar acara. Poster boleh dimuat turun tanpa perkhidmatan luar; butang kongsi disediakan pada pelayar/peranti yang menyokong perkongsian fail. Poster MTAQ menggunakan dua logo daripada bahan sekolah yang dibekalkan. Susunan **Kelas & Jadual Mengajar** memaparkan jadual dahulu dan senarai kelas selepasnya.
+
+UI menggunakan Plus Jakarta Sans; poster turut menggunakan Fredoka dan Dancing Script, semuanya disertakan dengan lesen SIL Open Font License dalam `public/fonts/`. Format PDF kekal menggunakan Noto Sans.
