@@ -6,6 +6,14 @@ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH
 const page=await browser.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const wait=(s)=>page.locator(s).waitFor();
+await page.addInitScript(()=>{
+ const fillText=CanvasRenderingContext2D.prototype.fillText;
+ window.posterText=[];
+ CanvasRenderingContext2D.prototype.fillText=function(text,...args){
+  if(this.canvas.width===1080&&this.canvas.height===1350)window.posterText.push(String(text));
+  return fillText.call(this,text,...args);
+ };
+});
 await page.goto('http://127.0.0.1:4173/');
 await page.locator('.paper-demo svg').waitFor({state:'attached'});
 await page.evaluate(()=>document.fonts.ready);
@@ -24,6 +32,9 @@ async function downloadPoster(id,file){
  await page.locator('[data-action="holiday-poster"][data-id="'+id+'"]').click();await wait('#poster-preview img');
  assert.equal(await page.locator('#poster-preview img').evaluate(img=>img.naturalWidth),1080);
  assert.equal(await page.locator('#poster-preview img').evaluate(img=>img.naturalHeight),1350);
+ const text=await page.evaluate(()=>window.posterText);
+ assert.ok(text.includes('MAKLUMAN CUTI SEKOLAH'));
+ assert.ok(!text.some(t=>/selamat bercuti|semasa ke semasa/i.test(t)));
  const pending=page.waitForEvent('download');await page.locator('#poster-download').click();const d=await pending;
  await d.saveAs('tmp/tests/'+file);const bytes=await readFile('tmp/tests/'+file);
  assert.equal(bytes.subarray(1,4).toString(),'PNG');assert.equal(bytes.readUInt32BE(16),1080);assert.equal(bytes.readUInt32BE(20),1350);

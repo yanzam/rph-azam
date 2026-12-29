@@ -48,7 +48,7 @@ export async function generateHolidayPoster(event,school){
  if(!c)throw Error('Pelayar ini tidak menyokong penjanaan poster.');
  const schoolName=String(school||'Maahad Tahfiz Al-Quran Wal Qiraat');
  const mtaq=/maahad\s+tahfiz\s+al.?quran\s+wal\s+qiraat/i.test(schoolName)||/^MTAQ$/i.test(schoolName);
- await Promise.all(['700 36px "Plus Jakarta Sans"','600 82px Fredoka','700 58px "Dancing Script"'].map(font=>document.fonts.load(font)));
+ await Promise.all(['700 36px "Plus Jakarta Sans"','600 82px Fredoka'].map(font=>document.fonts.load(font)));
  const logo=mtaq?await fetchImage(new URL('brand/mtaq-banner.png',document.baseURI).href):null;
  const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#e2f3ed');bg.addColorStop(.55,'#b7e1d9');bg.addColorStop(1,'#8acbc9');c.fillStyle=bg;c.fillRect(0,0,W,H);
  for(let y=45;y<H;y+=175)for(let x=40;x<W;x+=175)motif(c,x+((Math.round(y/175)%2)*65),y,30,'#ffffff48');
@@ -68,7 +68,7 @@ export async function generateHolidayPoster(event,school){
  y+=19;
  const label='MAKLUMAN CUTI SEKOLAH';c.font='700 29px "Plus Jakarta Sans",sans-serif';
  const pillW=c.measureText(label).width+72;box(c,(W-pillW)/2,y,pillW,64,32,'#dcf1e9');c.fillStyle='#136e70';c.fillText(label,W/2,y+42);
- const cardY=event.start===event.end?885:855;
+ const cardY=event.start===event.end?996:955;
  const dateH=event.start===event.end?168:209;
  const top=y+84,bottom=cardY-54;
  let actualTitle;
@@ -89,8 +89,6 @@ export async function generateHolidayPoster(event,school){
  c.fillStyle='#40817e';c.font='700 25px "Plus Jakarta Sans",sans-serif';c.fillText(event.start===event.end?'TARIKH':'TARIKH CUTI',W/2,cardY+45);
  c.fillStyle='#1c6466';c.font='600 49px Fredoka,sans-serif';c.fillText(start,W/2,cardY+103,680);
  if(event.start!==event.end){c.fillStyle='#5c807c';c.font='500 23px "Plus Jakarta Sans",sans-serif';c.fillText('hingga',W/2,cardY+139);c.fillStyle='#1c6466';c.font='600 49px Fredoka,sans-serif';c.fillText(end,W/2,cardY+186,680)}
- c.font='700 58px "Dancing Script",cursive';c.fillStyle='#337e79';c.fillText('Selamat bercuti!',W/2,1129,780);
- c.font='500 23px "Plus Jakarta Sans",sans-serif';c.fillStyle='#6a8b85';c.fillText('Sila rujuk makluman sekolah dari semasa ke semasa.',W/2,1191,755);
  return canvas;
 }
 export function posterBlob(canvas){return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Poster tidak dapat disimpan.')),'image/png'))}
