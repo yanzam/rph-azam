@@ -31,13 +31,6 @@ function fit(c,text,width,max,min,weight,family,maxLines){
 function fetchImage(url){
  return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Logo MTAQ tidak dapat dimuatkan.'));img.src=url;});
 }
-function petal(c,x,y,size,angle,color){
- c.save();c.translate(x,y);c.rotate(angle);c.fillStyle=color;c.beginPath();c.ellipse(0,-size*.5,size*.22,size*.55,0,0,Math.PI*2);c.fill();c.restore();
-}
-function motif(c,x,y,size,color){
- for(let i=0;i<8;i++)petal(c,x,y,size,i*Math.PI/4,color);
- c.fillStyle=color;c.beginPath();c.arc(x,y,size*.16,0,Math.PI*2);c.fill()
-}
 function drawCrest(c,logo,sx,sy,sw,sh,x,y,h){
  const w=h*sw/sh;c.drawImage(logo,sx,sy,sw,sh,x-w/2,y,w,h);
 }
@@ -51,11 +44,8 @@ export async function generateHolidayPoster(event,school){
  await Promise.all(['700 36px "Plus Jakarta Sans"','600 82px Fredoka'].map(font=>document.fonts.load(font)));
  const logo=mtaq?await fetchImage(new URL('brand/mtaq-banner.png',document.baseURI).href):null;
  const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#e2f3ed');bg.addColorStop(.55,'#b7e1d9');bg.addColorStop(1,'#8acbc9');c.fillStyle=bg;c.fillRect(0,0,W,H);
- for(let y=45;y<H;y+=175)for(let x=40;x<W;x+=175)motif(c,x+((Math.round(y/175)%2)*65),y,30,'#ffffff48');
  c.save();c.shadowColor='#185b5533';c.shadowBlur=40;c.shadowOffsetY=16;box(c,65,65,W-130,H-130,52,'#fffffc');c.restore();
  pathRound(c,85,85,W-170,H-170,40);c.strokeStyle='#98cfc5';c.lineWidth=3;c.setLineDash([3,11]);c.lineCap='round';c.stroke();c.setLineDash([]);
- c.save();pathRound(c,65,65,W-130,H-130,52);c.clip();
- motif(c,83,83,100,'#d8ede5');motif(c,970,1210,145,'#e0f2eb');motif(c,1010,90,75,'#e0f2eb');motif(c,70,1190,70,'#e0f2eb');c.restore();
  c.textAlign='center';c.textBaseline='alphabetic';
  let y=142;
  if(logo){
