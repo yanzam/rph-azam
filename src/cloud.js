@@ -1,5 +1,5 @@
 // Only session credentials, never RPH, are held by the browser after online activation.
-export const API_URL = import.meta.env?.VITE_AZAM_API_URL || ''; // Dedicated Azam deployment only; leave blank until verified.
+export const API_URL = import.meta.env?.VITE_AZAM_API_URL || 'https://script.google.com/macros/s/AKfycbzTOqnVsnB2n-4oSfOV4ycBCo-Hg9KKM3QNPOdz8Z-b3bBHAvCvkgvI4iEE0i4BTG37CQ/exec'; // Dedicated Azam deployment.
 const SESSION_KEY='rph-azam-cloud-session-v1';
 export function session(){try{return localStorage.getItem(SESSION_KEY)||''}catch{return ''}}
 export function setSession(token){try{if(token)localStorage.setItem(SESSION_KEY,token);else localStorage.removeItem(SESSION_KEY)}catch{}}
