@@ -72,7 +72,7 @@ function pack(units,capacity,preferred){
 const review=(title,range,extra='')=>({kind:'activity',topics:[`Ulang kaji ${title}`,`Bab ${range}`],standards:[],notes:[`Mengukuhkan kefahaman Bab ${range} melalui latihan dan perbincangan jawapan.`,extra||'Kuiz dan latihan pengukuhan.'],review:true,reviewRange:range});
 const lesson=g=>{
  const ch=g[0].chapter;
- return {kind:'lesson',topics:[chapterName(ch),...g.map(u=>u.topic)],standards:g.flatMap(u=>u.standards),notes:[`Buku teks ms. ${chapters[ch-1][1]}. RPT asal minggu ${[...new Set(g.flatMap(u=>u.originalWeeks))].join(', ')}.`,...g.flatMap(u=>u.standards.map(s=>s.text))],chapter:ch,pages:chapters[ch-1][1],originalWeeks:[...new Set(g.flatMap(u=>u.originalWeeks))]};
+ return {kind:'lesson',topics:[chapterName(ch),...g.map(u=>u.topic)],standards:g.flatMap(u=>u.standards),notes:g.flatMap(u=>u.standards.map(s=>s.text)),chapter:ch,pages:chapters[ch-1][1],originalWeeks:[...new Set(g.flatMap(u=>u.originalWeeks))]};
 };
 export function buildTatarakyatRPT(day=2){
  if(!Number.isInteger(day)||day<0||day>4)day=2;

@@ -30,7 +30,7 @@ function makeDoc(assets){
 }
 export function rptNotes(subject,row){
  if(subject.id!=='tatarakyat2')return row.notes;
- return [...row.standards.map(s=>`${s.code} (ruj.) ${s.text}`),...row.notes.filter(n=>!row.standards.some(s=>s.text===n))];
+ return [...row.standards.map(s=>`${s.code} ${s.text}`),...row.notes.filter(n=>!row.standards.some(s=>s.text===n))];
 }
 export function rptExtraNotes(subject,row){
  if(subject.id==='tatarakyat2')return row.notes.filter(n=>!row.standards.some(s=>s.text===n));

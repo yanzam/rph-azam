@@ -29,5 +29,7 @@ test('week and search filters support week numbers, SK/SP and topics; preserve s
  assert.equal(filterRptWeeks(subject,0,'sistem saraf manusia')[0].week,1);
  assert.equal(filterRptWeeks(subject,1,'1.1.1').length,1);
  assert.ok(rptExtraNotes(subject,subject.weeks[7]).includes('Pengukuhan sebelum UP1.'));
- assert.ok(rptNotes(data[4],data[4].weeks[0])[0].includes('(ruj.)'));
+ assert.match(rptNotes(data[4],data[4].weeks[0])[0],/^1\.1\.1 /);
+ assert.doesNotMatch(JSON.stringify(data[4].weeks.map(r=>r.notes)),/Buku teks ms\.|RPT asal minggu|\(ruj\.\)/);
+ assert.doesNotMatch(buildRptDocument(data[4],1,assets).pages[1].svg,/Buku teks ms\.|RPT asal minggu|\(ruj\.\)/);
 });

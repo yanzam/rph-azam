@@ -103,3 +103,39 @@
  .rpt-preview-dialog .modal-header,.rpt-preview-tools{position:static;flex:none}
  .rpt-preview-pages{overflow:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain}
 }
+
+/* Records: retain the normal table on tablets/desktops, but render each
+   same record as a compact, touch-friendly card below the phone breakpoint. */
+.record-mobile-label{display:none}
+.records-panel .search-field{min-width:0}
+.records-panel .search-field #search-records{padding-inline-start:40px}
+.records-panel .search-field>svg{top:50%;left:13px;transform:translateY(-50%);pointer-events:none}
+@media screen and (max-width:650px){
+ .records-panel{min-width:0;padding:14px}
+ .records-panel .filters .search-field{flex:1 0 100%}
+ .records-panel .filters>select{min-width:0;max-width:100%}
+ .records-panel .selection-bar>.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .records-panel .selection-bar>.actions .btn{min-width:0;justify-content:center;white-space:normal;line-height:1.35;padding:10px 6px;font-size:11px}
+ .records-panel .selection-bar>.actions .btn svg{flex:none;width:16px;height:16px}
+ .records-wrap{margin:0;overflow:visible;min-width:0}
+ .records-wrap .records-table{display:block;min-width:0;width:100%;border:0}
+ .records-table thead{display:none}
+ .records-table tbody{display:grid;gap:10px;width:100%}
+ .records-table tbody tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:start;gap:10px 4px;background:#fff;border:1px solid #dce6e1;border-radius:13px;padding:12px;min-width:0;width:100%}
+ .records-table tbody td{display:block;padding:0;border:0;min-width:0;max-width:100%;white-space:normal!important}
+ .records-table tbody td:nth-child(1){grid-column:1/2;grid-row:1;align-self:start;padding-top:2px}
+ .records-table tbody td:nth-child(1) input{margin:0;cursor:pointer}
+ .records-table tbody td:nth-child(2){grid-column:2/7;grid-row:1}
+ .records-table tbody td:nth-child(3){grid-column:7/13;grid-row:1}
+ .records-table td strong{display:block;font-size:13px;line-height:1.4}
+ .records-table td small{display:block;font-size:11px;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}
+ .records-table .record-topic{grid-column:1/-1;grid-row:2;padding:10px 0;border-top:1px solid #e7eeea;border-bottom:1px solid #e7eeea}
+ .record-mobile-label{display:block;font-size:10px;color:#64756d;font-weight:700;margin-bottom:4px}
+ .records-table .topic-cell{max-width:none;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+ .records-table .record-status{grid-column:1/5;grid-row:3;align-self:center}
+ .records-table .record-controls{grid-column:5/13;grid-row:3;align-self:center}
+ .records-table .record-controls .actions{display:flex;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:wrap}
+ .records-table .record-controls .btn{min-height:36px;padding:6px 9px;font-size:12px}
+ .records-table .record-controls .icon-btn{width:36px;height:36px;flex:0 0 36px}
+ .records-table .record-controls .icon-btn svg{width:18px;height:18px}
+}
