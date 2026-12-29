@@ -1,6 +1,6 @@
 // Transcribed from the supplied Takwim Persekolahan dan Peperiksaan YIK 2027.
 // Candidate-only examinations stay as notes; they do not cancel every class.
-import {weekOf} from './core.js';
+import {weekOf,weekStart,addDays} from './core.js';
 const event = (id, start, end, title, type = 'holiday') => ({id, start:`2027-${start}`, end:`2027-${end}`, title, type, source:'Takwim YIK 2027'});
 export const calendarEvents = [
   event('newyear','01-03','01-03','Cuti awal persekolahan'),
@@ -46,9 +46,30 @@ export function migrateOpeningHoliday(state){
  legacy.start='2027-01-03';
  return true;
 }
-// The 48 RPT weeks start on Sunday 3 January; they retain their numbers
-// across holidays, examinations and weekends, including month boundaries.
+// KPM Kumpulan A, Lampiran A of Kalendar Akademik Tahun 2027:
+// https://www.moe.gov.my/kalendar-akademik-semasa
+// https://www.kabinet.gov.my/storage/2026/12/Kalendar-Akademik-Tahun-2027.pdf
+// Keep formal term breaks distinct from YIK's additional festival holidays.
+// The 48 dated source RPT rows remain stable for all stored records; only
+// their user-facing academic numbering skips the four full term-break rows.
+export const SCHOOL_BREAKS=Object.freeze([
+ ['2027-03-05','2027-03-13'],
+ ['2027-05-21','2027-06-05'],
+ ['2027-08-27','2027-09-04'],
+ ['2027-12-03','2027-12-31']
+].map(Object.freeze));
+export const isSchoolBreakDate=date=>SCHOOL_BREAKS.some(([start,end])=>date>=start&&date<=end);
+let academic=0;
+const academicBySlot=Array.from({length:48},(_,i)=>{
+ const start=weekStart(i+1);
+ return Array.from({length:5},(_,d)=>addDays(start,d)).every(isSchoolBreakDate)?null:++academic;
+});
+export const SCHOOL_WEEK_COUNT=academic;
+export function schoolWeekForSlot(index){return academicBySlot[index-1]??null}
+export function schoolWeekLabel(index,compact=false){
+ const week=schoolWeekForSlot(index);
+ return week===null?(compact?'Cuti':'Cuti persekolahan'):(compact?'M'+String(week).padStart(2,'0'):'Minggu '+week);
+}
 export function schoolWeekNumber(date){
- const week=weekOf(date);
- return week>=1&&week<=48?week:null;
+ return isSchoolBreakDate(date)?null:schoolWeekForSlot(weekOf(date));
 }

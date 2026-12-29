@@ -33,3 +33,23 @@ test('week and search filters support week numbers, SK/SP and topics; preserve s
  assert.doesNotMatch(JSON.stringify(data[4].weeks.map(r=>r.notes)),/Buku teks ms\.|RPT asal minggu|\(ruj\.\)/);
  assert.doesNotMatch(buildRptDocument(data[4],1,assets).pages[1].svg,/Buku teks ms\.|RPT asal minggu|\(ruj\.\)/);
 });
+
+test('RPT search and PDF show numbered academic weeks, but preserve every dated source row',()=>{
+ const subject=data[1];
+ const w10=filterRptWeeks(subject,0,'Minggu 10');
+ assert.deepEqual(w10.map(r=>[r.week,r.start]),[[11,'2027-03-14']]);
+ assert.equal(filterRptWeeks(subject,0,'Minggu 20')[0].week,23);
+ assert.equal(filterRptWeeks(subject,0,'M32')[0].week,36);
+ assert.equal(filterRptWeeks(subject,0,'M44')[0].week,48);
+ assert.equal(filterRptWeeks(subject,0,'M48').length,0);
+ const doc=buildRptDocument(subject,11,assets);
+ assert.deepEqual(doc.pages.flatMap(p=>p.weeks),[11]);
+ assert.match(doc.filename,/M10\.pdf$/);
+ assert.match(doc.pages[0].svg,/MINGGU 10/);
+ assert.match(doc.pages[1].svg,/>M10<\/text>/);
+ const holiday=buildRptDocument(subject,10,assets);
+ assert.match(holiday.filename,/Cuti-2027-03-07\.pdf$/);
+ assert.match(holiday.pages[0].svg,/CUTI PERSEKOLAHAN/);
+ assert.match(holiday.pages[1].svg,/>Cuti<\/text>/);
+ assert.doesNotMatch(holiday.pages[1].svg,/>M10<\/text>/);
+});

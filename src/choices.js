@@ -1,3 +1,4 @@
+import {schoolWeekLabel} from './calendar.js';
 // Every choice comes from the existing RPT, including continuation SP entries.
 export function standardCatalog(subject) {
  return (subject?.weeks || []).flatMap(row => row.standards.map(standard => {
@@ -16,7 +17,7 @@ export function standardGroups(catalog, mode) {
   const key = mode === 'sk' ? item.skCode : mode === 'topic' ? item.topic : String(item.week);
   if (!groups.has(key)) groups.set(key, {
    key,
-   label: mode === 'sk' ? 'SK ' + item.skCode + (item.skText ? ' · ' + item.skText.replace(/\s*\(samb\.\)$/i,'') : '') : mode === 'topic' ? item.topic : 'Minggu ' + item.week,
+   label: mode === 'sk' ? 'SK ' + item.skCode + (item.skText ? ' · ' + item.skText.replace(/\s*\(samb\.\)$/i,'') : '') : mode === 'topic' ? item.topic : schoolWeekLabel(item.week),
    items:[]
   });
   groups.get(key).items.push(item);

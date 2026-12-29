@@ -1,5 +1,6 @@
 import {jsPDF} from 'jspdf';
 import {SUBJECT_NAMES} from './core.js';
+import {schoolWeekForSlot,schoolWeekLabel} from './calendar.js';
 
 // A4 portrait layout adapted from the four supplied MTAQ RPT documents.
 // One page model controls PDF, responsive preview and paper printing.
@@ -39,7 +40,7 @@ export function rptExtraNotes(subject,row){
 }
 export function filterRptWeeks(subject,week=0,query=''){
  const q=query.trim().toLocaleLowerCase('ms-MY'),num=q.match(/^(?:minggu\s*|m\s*)(\d{1,2})$/);
- return subject.weeks.filter(r=>(!week||r.week===+week)&&(!q||(num?+num[1]===r.week:[`minggu ${r.week}`,`m${String(r.week).padStart(2,'0')}`,r.dateLabel,...r.topics,...r.notes,r.calendarNote,...r.standards.flatMap(s=>[s.skCode,s.skText,s.code,s.text])].join(' ').toLocaleLowerCase('ms-MY').includes(q))));
+ return subject.weeks.filter(r=>(!week||r.week===+week)&&(!q||(num?+num[1]===schoolWeekForSlot(r.week):[schoolWeekLabel(r.week),schoolWeekLabel(r.week,true),r.dateLabel,...r.topics,...r.notes,r.calendarNote,...r.standards.flatMap(s=>[s.skCode,s.skText,s.code,s.text])].join(' ').toLocaleLowerCase('ms-MY').includes(q))));
 }
 export function buildRptDocument(subject,week,assets){
  const doc=makeDoc(assets),rows=filterRptWeeks(subject,week),name=SUBJECT_NAMES[subject.id],pages=[];
@@ -68,7 +69,7 @@ export function buildRptDocument(subject,week,assets){
   const curriculum=subject.curriculum==='KP2027'?'KURIKULUM PERSEKOLAHAN 2027 (KP2027)':subject.curriculum==='KSSM'?'KURIKULUM STANDARD SEKOLAH MENENGAH (KSSM)':'SUKATAN TATARAKYAT TINGKATAN 2';
   txt(curriculum,105,123,13,true,TEAL,'center');txt('MAAHAD TAHFIZ AL-QURAN WAL QIRAAT PULAI CHONDONG',105,131,11,true,INK,'center');
   txt('SESI AKADEMIK 2027',105,145,20,true,'#c55400','center');
-  if(week)txt(`MINGGU ${week}  ·  ${rows[0].dateLabel}`,105,154,12,true,TEAL,'center');
+  if(week)txt(`${schoolWeekLabel(week).toUpperCase()}  ·  ${rows[0].dateLabel}`,105,154,12,true,TEAL,'center');
   if(subject.codeNote){txt(`Jadual: ${subject.scheduleDay} (30 minit seminggu)`,105,164,10,true,TEAL,'center');wrap(subject.codeNote,170,9).forEach((t,i)=>txt(t,105,169+i*4,9,false,'#657480','center'));txt('PPT: Bab 1–6 (ms. 1–35)  ·  PAT: Bab 7–12 (ms. 36–139)',105,181,9,false,INK,'center')}
   txt('Pengesahan',105,188,11,true,TEAL,'center');
   ['Disediakan oleh','Disemak oleh','Disahkan oleh'].forEach((role,i)=>{
@@ -79,7 +80,7 @@ export function buildRptDocument(subject,week,assets){
  const tablePage=()=>{newPage();
   // Compact repeating school header so more complete weekly rows fit on each A4 page.
   page.ops.push({type:'image',x:51,y:3.8,w:108,h:24,src:assets.banner});line(M,28,W-M,28,TEAL,.22);
-  txt(week?`RANCANGAN MINGGUAN 2027 · MINGGU ${week}`:'RANCANGAN MINGGUAN 2027',M,34,15,true,TEAL,'left','helvetica');
+  txt(week?`RANCANGAN MINGGUAN 2027 · ${schoolWeekLabel(week).toUpperCase()}`:'RANCANGAN MINGGUAN 2027',M,34,15,true,TEAL,'left','helvetica');
   y=38;let x=M;const headings=[['MINGGU /','TARIKH'],['KANDUNGAN','PEMBELAJARAN'],['STANDARD PEMBELAJARAN (RINGKASAN)'],['CATATAN','TAKWIM YIK']];
   headings.forEach((t,i)=>{rect(x,y,WIDTHS[i],HEAD,TEAL,GRID);t.forEach((v,j)=>txt(v,x+WIDTHS[i]/2,y+(t.length===1?6.9:4.4+j*4),9.2,true,'#ffffff','center'));x+=WIDTHS[i]});y+=HEAD;
   footer();
@@ -90,7 +91,7 @@ export function buildRptDocument(subject,week,assets){
  for(const row of rows){
   const dateParts=row.dateLabel.split(/\s+[–—-]\s+/);
   const dates=dateParts.length===2?[dateParts[0]+' –',dateParts[1]]:[row.dateLabel];
-  const ordered=[cellLines([`M${String(row.week).padStart(2,'0')}`,...dates],WIDTHS[0],true),cellLines(row.topics,WIDTHS[1],true),cellLines(rptNotes(subject,row),WIDTHS[2],false),cellLines([row.calendarNote||'—',...(row.teachingDate&&row.kind!=='holiday'&&row.kind!=='exam'?[`PdP: ${row.teachingDate.split('-').reverse().join('/')}`]:[])],WIDTHS[3],false)];
+  const ordered=[cellLines([schoolWeekLabel(row.week,true),...dates],WIDTHS[0],true),cellLines(row.topics,WIDTHS[1],true),cellLines(rptNotes(subject,row),WIDTHS[2],false),cellLines([row.calendarNote||'—',...(row.teachingDate&&row.kind!=='holiday'&&row.kind!=='exam'?[`PdP: ${row.teachingDate.split('-').reverse().join('/')}`]:[])],WIDTHS[3],false)];
   const rowH=Math.max(...ordered.map(l=>l.length))*leading+pad*2;
   if(rowH>BOTTOM-(38+HEAD))throw Error('Kandungan minggu terlalu panjang untuk satu halaman.');
   if(y+rowH>BOTTOM)tablePage();
@@ -104,7 +105,7 @@ export function buildRptDocument(subject,week,assets){
  }
  // Render the exact same measured primitives into PDF and SVG. No native PDF
  // iframe dependency, so iPhone users can scroll the complete preview.
- doc.setProperties({title:`RPT ${name} 2027${week?' - Minggu '+week:''}`,subject:'Rancangan Pengajaran Tahunan MTAQ'});
+ doc.setProperties({title:`RPT ${name} 2027${week?' - '+schoolWeekLabel(week):''}`,subject:'Rancangan Pengajaran Tahunan MTAQ'});
  pages.forEach((p,i)=>{
   if(i)doc.addPage();
   for(const o of p.ops){
@@ -120,5 +121,5 @@ export function buildRptDocument(subject,week,assets){
   if(o.type==='image')return `<image href="${o.src}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="none"/>`;
   return `<text x="${o.x}" y="${o.y}" font-family="${o.family==='helvetica'?'Arial, sans-serif':'RptSerif, Georgia, serif'}" font-size="${o.size*25.4/72}" font-weight="${o.bold?'700':'400'}" fill="${o.color}" text-anchor="${o.align==='center'?'middle':'start'}" textLength="${o.length}" lengthAdjust="spacingAndGlyphs">${esc(o.text)}</text>`;
  }).join('')}</svg>`;
- return {doc,pages:pages.map(p=>({weeks:p.weeks,svg:svg(p)})),filename:`RPT-${name.replace(/\s+/g,'-')}-2027${week?'-M'+String(week).padStart(2,'0'):''}.pdf`};
+ return {doc,pages:pages.map(p=>({weeks:p.weeks,svg:svg(p)})),filename:`RPT-${name.replace(/\s+/g,'-')}-2027${week?'-'+(schoolWeekForSlot(week)===null?'Cuti-'+rows[0].start:schoolWeekLabel(week,true)):''}.pdf`};
 }
