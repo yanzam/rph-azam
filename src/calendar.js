@@ -1,8 +1,9 @@
 // Transcribed from the supplied Takwim Persekolahan dan Peperiksaan YIK 2027.
 // Candidate-only examinations stay as notes; they do not cancel every class.
+import {weekOf} from './core.js';
 const event = (id, start, end, title, type = 'holiday') => ({id, start:`2027-${start}`, end:`2027-${end}`, title, type, source:'Takwim YIK 2027'});
 export const calendarEvents = [
-  event('newyear','01-01','01-03','Cuti awal persekolahan'),
+  event('newyear','01-03','01-03','Cuti awal persekolahan'),
   event('cny','02-06','02-11','Tahun Baru Cina / cuti perayaan'),
   event('nuzul','02-24','02-24','Nuzul al-Quran'),
   event('up1','02-28','03-04','Ujian Pengesanan 1','exam'),
@@ -36,3 +37,18 @@ export const calendarEvents = [
   event('pmru4','09-19','09-23','Peperiksaan bertulis PMRU — calon terlibat','note'),
   event('miismam','09-26','09-27','MIISMAM — murid terlibat','note'),
 ];
+
+// Only migrate the exact previously supplied default. A teacher's edited or
+// deleted events, other holidays and all lesson records remain untouched.
+export function migrateOpeningHoliday(state){
+ const legacy=state.events.find(e=>e.id==='newyear'&&e.title==='Cuti awal persekolahan'&&e.type==='holiday'&&e.source==='Takwim YIK 2027'&&e.start==='2027-01-01'&&e.end==='2027-01-03');
+ if(!legacy)return false;
+ legacy.start='2027-01-03';
+ return true;
+}
+// The 48 RPT weeks start on Sunday 3 January; they retain their numbers
+// across holidays, examinations and weekends, including month boundaries.
+export function schoolWeekNumber(date){
+ const week=weekOf(date);
+ return week>=1&&week<=48?week:null;
+}

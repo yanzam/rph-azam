@@ -331,3 +331,18 @@
 .cloud-login-card small{display:block;color:#596d63;margin-top:14px}
 #cloud-login-error,#cloud-reauth-error{color:#a63a2a;font-size:.88rem}
 @media(max-width:650px){.cloud-login-card{padding:22px}}
+
+/* Week numbers belong to the date cells, including holidays and weekends.
+   On narrow phones, place the chip on a separate line to keep both visible. */
+.calendar-layout .calendar-date{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0}
+.calendar-date-top{display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;min-width:0;flex-wrap:wrap}
+.calendar-week-badge{display:inline-flex;align-items:center;justify-content:center;flex:none;white-space:nowrap;background:#dcefe7;color:#17664e;border:1px solid #c7e2d5;border-radius:4px;font-size:10px;line-height:1.2;font-weight:750;padding:2px 4px;font-variant-numeric:tabular-nums}
+.calendar-layout .legend{flex-wrap:wrap;gap:10px 16px}
+.calendar-layout .calendar-date small{max-width:100%;overflow-wrap:anywhere}
+@media screen and (max-width:650px){
+ .calendar-layout .calendar-date{min-height:76px;padding:5px 3px}
+ .calendar-week-badge{font-size:9px;padding:1px 3px}
+}
+@media screen and (max-width:430px){
+ .calendar-date-top{flex-direction:column;align-items:flex-start;gap:3px}
+}
