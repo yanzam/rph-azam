@@ -289,32 +289,35 @@
   .top-profile strong {font-size:11px;}
 }
 
-/* A single compact server indicator at the bottom, above mobile navigation. */
-.cloud-strip{position:fixed;inset:auto 0 0 254px;z-index:25;display:flex;align-items:center;justify-content:center;gap:8px;min-height:28px;padding:4px 12px;background:#fff;border-top:1px solid #e0e8e4;color:#63756e;font-size:11px;line-height:1.3;font-weight:650;box-shadow:0 -2px 9px #173d3509}
-.cloud-status-line{display:flex;align-items:center;gap:6px;min-width:0}
-.cloud-dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;background:#879890;border-radius:50%}
-.cloud-strip.saved{color:#216c54}
-.cloud-strip.saved .cloud-dot{background:#169967}
-.cloud-strip.connecting .cloud-dot,.cloud-strip.saving .cloud-dot{background:#c39439}
-.cloud-strip.offline,.cloud-strip.error,.cloud-strip.conflict,.cloud-strip.auth{color:#926022}
-.cloud-strip.offline .cloud-dot,.cloud-strip.error .cloud-dot,.cloud-strip.conflict .cloud-dot,.cloud-strip.auth .cloud-dot{background:#c68136}
-.cloud-strip .btn{min-height:23px;padding:3px 6px;font-size:10.5px;white-space:nowrap}
-.cloud-strip #cloud-sync-actions{display:flex;gap:2px;flex-shrink:0}
-.cloud-strip #cloud-sync-actions:empty{display:none}
-.workspace:has(.cloud-strip) .app-footer{padding-bottom:40px}
-@media (max-width:1240px){.cloud-strip{left:220px}}
-@media (max-width:950px){.cloud-strip{left:190px}}
+/* Compact connection box in the hero, with the same indicator on other pages. */
+.cloud-status{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-width:110px;min-height:34px;padding:7px 10px;background:#fff;border:1px solid #dbe5e1;border-radius:9px;color:#60736b;font:inherit;font-size:12px;line-height:1.3;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px #173d350a;cursor:pointer;}
+.cloud-status:focus-visible{outline:2px solid #087b60;outline-offset:2px}
+.cloud-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;background:#879890;border-radius:50%}
+.cloud-status.saved{color:#216c54;background:#e6f5ed;border-color:#cfe7da}
+.cloud-status.saved .cloud-dot{background:#169967}
+.cloud-status.connecting,.cloud-status.saving{background:#fff8e5;border-color:#f0e7c8;color:#8a6926}
+.cloud-status.connecting .cloud-dot,.cloud-status.saving .cloud-dot{background:#c39439}
+.cloud-status.offline,.cloud-status.error,.cloud-status.conflict,.cloud-status.auth{color:#a25c34;background:#fff0e7;border-color:#efdbcd}
+.cloud-status.offline .cloud-dot,.cloud-status.error .cloud-dot,.cloud-status.conflict .cloud-dot,.cloud-status.auth .cloud-dot{background:#cc7543}
+.cloud-status.cache-warning{border-color:#c68136}
+.cloud-status.cache-warning .cloud-dot{background:#c68136}
+.welcome>.cloud-status{position:absolute;top:23px;right:24px;z-index:3}
+.page-head .page-intro{flex:1;min-width:0}
+.page-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.page-kicker .eyebrow{margin:0}
+@media (max-width:950px){.page-head .page-intro{width:100%}}
 @media (max-width:650px){
  .greeting{width:100%;max-width:100%}
  .greeting h1{max-width:100%;white-space:nowrap;font-size:clamp(26px,7.9vw,31px)}
  .greeting h1 span{white-space:nowrap}
- .cloud-strip{left:0;bottom:calc(83px + env(safe-area-inset-bottom,0px));min-height:24px;padding:4px 9px;font-size:10.5px;background:#fff}
- .cloud-strip .btn{min-height:22px;font-size:10px;padding:2px 5px}
- .workspace:has(.cloud-strip) .app-footer{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
- body:has(.cloud-strip) #toast{bottom:calc(125px + env(safe-area-inset-bottom,0px))}
- body:has(.sidebar.menu-open):has(.cloud-strip) #toast{bottom:calc(335px + env(safe-area-inset-bottom,0px))}
+ .welcome>.cloud-status{top:18px;right:15px}
+ .cloud-status{min-width:102px;min-height:32px;padding:6px 9px;font-size:11px;}
 }
-@media print{.cloud-strip{display:none!important}}
+@media (max-width:360px){
+ .welcome>.cloud-status{right:9px}
+ .cloud-status{min-width:92px;font-size:10px;padding:6px 7px}
+}
+@media print{.cloud-status{display:none!important}}
 .cloud-login{display:grid;min-height:100dvh;place-items:center;padding:24px;background:#eff5f1}
 .cloud-login-card{width:min(100%,420px);padding:30px;text-align:center;box-shadow:0 14px 50px #194c3320;border-radius:24px}
 .cloud-login-card img{display:block;width:76px;height:76px;margin:0 auto 12px;border-radius:50%;object-fit:contain}

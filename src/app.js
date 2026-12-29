@@ -20,19 +20,23 @@ let toastTimer, standardsMode='sk', standardsGroup='', mobileMenuOpen=false, cal
 function toast(message,error=false){const el=$('#toast');el.textContent=message;el.className=error?'visible error':'visible';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',error?9000:4000)}
 const online=Boolean(API_URL);
 let cloudQueue=null,cloudJournal=null,cloudStatus='connecting',cloudError='',cloudCacheIssue='',cloudLoading=false,cloudToken='',cloudReady=false;
-const cloudLabel=()=>{
- const pending=cloudQueue?.busy;
- return ({connecting:'Menyambung ke server…',saving:'Menyegerakkan dengan server…',saved:'Disambung ke server',offline:'Tidak disambung ke server'+(pending?' · Menunggu segerak':''),error:'Sync tertangguh',conflict:'Konflik data · Semakan diperlukan',auth:'Sesi tamat · Log masuk semula'})[cloudStatus]||'Menyambung ke server…'
-};
-function cloudStatusText(){return cloudLabel()+(cloudCacheIssue?' · Storan offline gagal':'')}
-function statusMarkup(){return online?`<div class="cloud-strip ${cloudStatus}" role="status" aria-live="polite"><span class="cloud-status-line"><i class="cloud-dot" aria-hidden="true"></i><span id="cloud-sync-label" title="${esc(cloudError||cloudCacheIssue)}">${esc(cloudStatusText())}</span></span><span id="cloud-sync-actions">${cloudActions()}</span></div>`:''}
+const cloudLabel=()=>cloudStatus==='saved'?'Disambung':['connecting','saving'].includes(cloudStatus)?'Menyambung…':'X disambung';
+function cloudDetail(){
+ const texts={connecting:'Sedang menyambung ke server.',saving:'Perubahan sedang disegerakkan ke server.',saved:'Disambung ke server. Data telah disegerakkan.',offline:cloudQueue?.busy?'Tidak disambung. Perubahan offline menunggu penghantaran automatik apabila sambungan kembali.':'Tidak disambung. Anda masih boleh bekerja secara offline.',error:'Penyegerakan tertangguh. Cuba semula atau eksport perubahan.',conflict:'Rekod sama telah diubah pada peranti lain. Semakan diperlukan supaya data tidak ditimpa.',auth:'Sesi tamat. Log masuk semula untuk menyegerakkan perubahan.'};
+ return (texts[cloudStatus]||texts.connecting)+(cloudCacheIssue?' Storan offline gagal: '+cloudCacheIssue:'')+(cloudError?' '+cloudError:'')
+}
+function statusMarkup(){return online?`<button type="button" class="cloud-status ${cloudStatus}${cloudCacheIssue?' cache-warning':''}" data-action="cloud-details" aria-label="Status sambungan: ${esc(cloudLabel())}. Tekan untuk butiran." title="${esc(cloudDetail())}"><i class="cloud-dot" aria-hidden="true"></i><span id="cloud-sync-label" role="status" aria-live="polite">${esc(cloudLabel())}</span></button>`:''}
 function cloudActions(){
- const warning=['error','conflict','auth'].includes(cloudStatus)||cloudCacheIssue&&cloudQueue?.busy;
- return warning?button('cloud-retry',cloudStatus==='conflict'?'Semak':cloudStatus==='auth'?'Log masuk':'Cuba lagi','text-btn')+button('cloud-backup','Eksport','text-btn'):'';
+ const warning=['error','conflict','auth','offline'].includes(cloudStatus)||cloudCacheIssue;
+ return warning?button('cloud-retry',cloudStatus==='conflict'?'Semak':cloudStatus==='auth'?'Log masuk':'Cuba lagi','outline')+button('cloud-backup','Eksport','text-btn'):'';
 }
 function notifyCloud(status,error){
  cloudStatus=status;cloudError=error?.message||'';
- const strip=$('.cloud-strip');if(strip){strip.className='cloud-strip '+status;$('#cloud-sync-label').textContent=cloudStatusText();$('#cloud-sync-label').title=cloudError||cloudCacheIssue;$('#cloud-sync-actions').innerHTML=cloudActions();bindActions(strip)}
+ const badge=$('.cloud-status');if(badge){badge.className='cloud-status '+status+(cloudCacheIssue?' cache-warning':'');$('#cloud-sync-label').textContent=cloudLabel();badge.title=cloudDetail();badge.setAttribute('aria-label','Status sambungan: '+cloudLabel()+'. Tekan untuk butiran.')}
+ const detail=$('#cloud-detail-text');if(detail){detail.textContent=cloudDetail();$('#cloud-detail-actions').innerHTML=cloudActions();bindActions($('#cloud-detail-actions'))}
+}
+function showCloudDetails(){
+ modal(`<div class="modal-body stack"><p id="cloud-detail-text">${esc(cloudDetail())}</p><div class="actions" id="cloud-detail-actions">${cloudActions()}</div></div>`,'Status sambungan')
 }
 function setCacheIssue(e){cloudCacheIssue=e?.message||'';notifyCloud(cloudStatus,cloudError?Error(cloudError):undefined)}
 function validCachedState(s){return !!(s&&s.settings&&s.settings.classCounts&&Array.isArray(s.records)&&Array.isArray(s.slots)&&Array.isArray(s.events))}
@@ -109,6 +113,7 @@ async function refreshCloud(){
  if(!online||!cloudReady||cloudQueue.busy||cloudLoading)return;
  if(!connectedBrowser()){notifyCloud('offline');return}
  const rev=cloudQueue.revision;cloudLoading=true;
+ if(cloudStatus==='offline')notifyCloud('connecting');
  try{
   const result=await request('state.load',{},cloudToken);
   if(!cloudReady||cloudQueue.busy||cloudQueue.revision!==rev)return;
@@ -159,7 +164,7 @@ function empty(title,description,action=''){return `<div class="empty">${icon('b
 function sourceRow(r){return rpt.find(s=>s.id===r.subject)?.weeks.find(w=>w.week===+r.rptWeek)}
 function recordBySlot(slot){return state.records.find(r=>r.date===slot.date&&r.slotId===slot.id)}
 function weekly(){return getWeeklySlots(week,state.slots,state.events,rpt)}
-function head(kicker,title,description,actions=''){return `<div class="page-head"><div><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="muted">${description}</p></div><div class="actions">${actions}</div></div>`}
+function head(kicker,title,description,actions=''){return `<div class="page-head"><div class="page-intro"><div class="page-kicker"><p class="eyebrow">${kicker}</p>${statusMarkup()}</div><h1>${title}</h1><p class="muted">${description}</p></div><div class="actions">${actions}</div></div>`}
 function toolbar(){return `<div class="week-picker"><button class="icon-btn" data-action="prev-week" aria-label="Minggu sebelumnya" ${week===1?'disabled':''}>‹</button><label class="sr-only" for="week">Minggu RPT</label><select id="week">${weekOptions(week)}</select><button class="icon-btn" data-action="next-week" aria-label="Minggu seterusnya" ${week===48?'disabled':''}>›</button><span class="muted">hingga ${dateLabel(addDays(weekStart(week),4),true)}</span></div>`}
 function shell(content){
  if(posterResult){URL.revokeObjectURL(posterResult.url);posterResult=null}
@@ -167,7 +172,7 @@ function shell(content){
  const secondary=[['calendar','calendar','Takwim 2027','Takwim'],['rpt','file','Rujukan RPT','RPT'],['settings','settings','Tetapan','Tetapan']];
  const active=id=>screen===id||(screen==='editor'&&id==='generate');
  const links=items=>items.map(([id,ic,label,short])=>`<a href="#${id}" class="nav-item ${active(id)?'active':''} ${id==='generate'?'nav-create':''}" ${active(id)?'aria-current="page"':''}><span class="nav-icon">${icon(ic)}</span><span class="nav-text">${label}</span><span class="nav-short">${short}</span></a>`).join('');
- $('#app').innerHTML=`<a class="skip" href="#main">Langkau ke kandungan</a><aside class="sidebar ${mobileMenuOpen?'menu-open':''}"><a href="#home" class="brand"><img class="azam-logo" src="./azam-180.png" alt=""><span class="brand-wordmark">RPH<b>Azam</b></span></a><nav aria-label="Menu utama"><div class="nav-label">Ruang kerja</div><div class="nav-primary">${links(primary)}</div><div class="nav-secondary" id="secondary-menu"><div class="nav-label">Pengurusan</div>${links(secondary)}</div><button class="mobile-more nav-item ${secondary.some(n=>active(n[0]))?'active':''}" data-action="toggle-menu" aria-expanded="${mobileMenuOpen}" aria-controls="secondary-menu"><span class="nav-icon">${icon('grid')}</span><span>Lagi</span></button></nav><div class="sidebar-decoration" aria-hidden="true"></div></aside><div class="workspace"><header class="topbar"><form class="global-search" id="global-search-form" role="search">${icon('search')}<label class="sr-only" for="global-search">Cari rekod RPH</label><input id="global-search" type="search" placeholder="Cari RPH, topik atau kelas..." value="${screen==='records'?esc(recordFilter.query):''}" enterkeyhint="search"><button type="submit" class="sr-only">Cari</button></form><a class="top-profile" href="#settings" title="${esc(state.settings.teacher)}"><img src="./azam-180.png" alt=""><span><strong>${esc(state.settings.teacher===DEFAULT_SETTINGS.teacher?"Cikgu Azam":state.settings.teacher)}</strong><small>MTAQ · Sesi 2027</small></span></a></header><main id="main" class="${screen==='home'?'home-page':''}" tabindex="-1">${content}</main><footer class="app-footer"><span>RPH Azam · MTAQ</span><span>${online?'':'Rekod disimpan pada pelayar ini · '}<a href="#settings">Sandaran</a></span></footer>${statusMarkup()}</div><datalist id="class-options">${Object.keys(state.settings.classCounts).sort().map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist><dialog id="modal"></dialog>`;
+ $('#app').innerHTML=`<a class="skip" href="#main">Langkau ke kandungan</a><aside class="sidebar ${mobileMenuOpen?'menu-open':''}"><a href="#home" class="brand"><img class="azam-logo" src="./azam-180.png" alt=""><span class="brand-wordmark">RPH<b>Azam</b></span></a><nav aria-label="Menu utama"><div class="nav-label">Ruang kerja</div><div class="nav-primary">${links(primary)}</div><div class="nav-secondary" id="secondary-menu"><div class="nav-label">Pengurusan</div>${links(secondary)}</div><button class="mobile-more nav-item ${secondary.some(n=>active(n[0]))?'active':''}" data-action="toggle-menu" aria-expanded="${mobileMenuOpen}" aria-controls="secondary-menu"><span class="nav-icon">${icon('grid')}</span><span>Lagi</span></button></nav><div class="sidebar-decoration" aria-hidden="true"></div></aside><div class="workspace"><header class="topbar"><form class="global-search" id="global-search-form" role="search">${icon('search')}<label class="sr-only" for="global-search">Cari rekod RPH</label><input id="global-search" type="search" placeholder="Cari RPH, topik atau kelas..." value="${screen==='records'?esc(recordFilter.query):''}" enterkeyhint="search"><button type="submit" class="sr-only">Cari</button></form><a class="top-profile" href="#settings" title="${esc(state.settings.teacher)}"><img src="./azam-180.png" alt=""><span><strong>${esc(state.settings.teacher===DEFAULT_SETTINGS.teacher?"Cikgu Azam":state.settings.teacher)}</strong><small>MTAQ · Sesi 2027</small></span></a></header><main id="main" class="${screen==='home'?'home-page':''}" tabindex="-1">${content}</main><footer class="app-footer"><span>RPH Azam · MTAQ</span><span>${online?'':'Rekod disimpan pada pelayar ini · '}<a href="#settings">Sandaran</a></span></footer></div><datalist id="class-options">${Object.keys(state.settings.classCounts).sort().map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist><dialog id="modal"></dialog>`;
  bind();
 }
 const pageFor=page=>page==='classes'?'schedule':page;
@@ -190,7 +195,7 @@ function homeView(){
  const days=holiday?Math.round((new Date(holiday.end+'T12:00Z')-new Date(holiday.start+'T12:00Z'))/86400000)+1:0;
  const demo={subject:'sains1',className:'1A',start:'12:00',end:'13:00',fontSize:8,topic:'SK 1.1 Sains dalam kehidupan',objective:'SP 1.1.1 Huraikan makna sains melalui inkuiri.',activity:'1. Penerangan dan soal jawab.\n2. Pemerhatian secara berpasangan.\n3. Latihan pengukuhan.',impact:defaultImpact(31)};
  const shortcuts=[['#generate','pen','Jana RPH','Berdasarkan SK / Topik','green'],['#schedule','book','Jadual Kelas','Kelas, jadual mengajar','purple'],['#calendar','calendar','Takwim','Cuti & sesi persekolahan','peach'],['','image','Poster Takwim','Jana poster cuti sekolah','blue'],['#records','file','Rekod RPH','Senarai & carian RPH','pink'],['#rpt','book','RPT','Rancangan pengajaran tahunan','olive']];
- return `<section class="welcome"><div class="welcome-art" aria-hidden="true"><div class="hero-scene"><div class="laptop-screen"><img src="./azam.png" alt="" fetchpriority="high"></div></div></div><div class="greeting">
+ return `<section class="welcome">${statusMarkup()}<div class="welcome-art" aria-hidden="true"><div class="hero-scene"><div class="laptop-screen"><img src="./azam.png" alt="" fetchpriority="high"></div></div></div><div class="greeting">
  <h1><span>Selamat datang,</span>Cikgu Azam!</h1><p>Rancang, jana dan urus RPH dengan lebih mudah, teratur dan cepat.</p>${button('nav-generate',`${icon('plus')} Cipta RPH`,'primary')}</div></section>
  <div class="quick-grid">${shortcuts.map(([href,ic,name,description,color])=>{const body=`${icon(ic)}<span><b>${name}</b><small>${description}</small></span>`;return href?`<a class="quick q-${color}" href="${href}">${body}</a>`:`<button class="quick q-${color}" data-action="nav-posters">${body}</button>`}).join('')}</div>
  <div class="home-dashboard">
@@ -355,8 +360,9 @@ function bindActions(root=document){root.querySelectorAll('[data-action]').forEa
 function action(name,d){
  const r=state.records.find(r=>r.id===editId);
  switch(name){
+  case 'cloud-details':showCloudDetails();break;
   case 'cloud-backup':cloudBackup();break;
-  case 'cloud-retry':if(cloudStatus==='auth')reauthCloud();else if(cloudStatus==='conflict')void cloudReload();else void syncCloud(true);break;
+  case 'cloud-retry':if($('#cloud-detail-text'))$('#modal').close();if(cloudStatus==='auth')reauthCloud();else if(cloudStatus==='conflict')void cloudReload();else void syncCloud(true);break;
   case 'cloud-discard':void discardCloud();break;
   case 'cloud-merge':mergeLegacy();break;
   case 'cloud-merge-confirm':{const old=safeLegacy();if(old){const add=old.records.filter(r=>!state.records.some(x=>x.id===r.id||r.slotId&&x.slotId===r.slotId&&x.date===r.date));state.records.push(...add);persist();render();toast(add.length+' rekod lama digabungkan.')}break}

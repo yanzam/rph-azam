@@ -13,7 +13,7 @@ Projek backend Azam berasingan sepenuhnya daripada RPH Ustazah Azyan. Jangan gun
 ## Data dan migrasi
 - Google Sheets menyimpan data dalam snapshot JSON berketul, bergilir antara Data_A dan Data_B. Jangan edit atau padam dua tab tersebut secara manual.
 - Server menyimpan versi terakhir dan satu snapshot sebelumnya. Revision menghalang peranti lama menimpa kemas kini peranti lain.
-- Google Sheets ialah storan utama. Pelayar menyimpan token sesi dan cache sementara dalam IndexedDB supaya pengguna yang telah log masuk boleh bekerja offline. Status sambungan server dipaparkan di bahagian bawah.
+- Google Sheets ialah storan utama. Pelayar menyimpan token sesi dan cache sementara dalam IndexedDB supaya pengguna yang telah log masuk boleh bekerja offline. Status sambungan server dipaparkan dalam petak kecil di sebelah kanan tajuk sambutan atau tajuk halaman lain. Tekan petak untuk melihat butiran penyegerakan dan tindakan pemulihan.
 - Selepas log masuk, aplikasi terus membuka ruang kerja. Jika server kosong, data lama peranti yang sah digunakan secara automatik, atau tetapan asal jika tiada data. Jika server sudah mempunyai data, Tetapan → Import rekod lama peranti boleh menggabungkan rekod RPH tanpa menimpa jadual/tetapan server.
 - Perubahan offline disimpan sementara dan dihantar automatik apabila sambungan kembali semasa aplikasi dibuka atau dibuka semula. Log masuk dan pemuatan pertama memerlukan internet. Jika rekod sama disunting serentak, konflik dimaklumkan dan perubahan belum dihantar boleh dieksport. Jangan kosongkan data laman sebelum penyegerakan selesai.
 - Sesi tamat selepas 7 hari atau apabila PIN ditukar. Login dilindungi sekatan lima percubaan gagal selama 15 minit. 
