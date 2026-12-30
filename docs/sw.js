@@ -1,6 +1,6 @@
 // Generated from the production RPH Azam build. No user data/API responses are cached.
-const CACHE='azam-app-shell-5ccdb6ec0fc420d2';
-const FILES=["./assets/html2canvas.esm-QH1iLAAe.js","./assets/index-BSLNm_ww.js","./assets/index-CqqVVgp4.css","./assets/index.es-Cg6Ye8y5.js","./assets/purify.es-BC5_sZzG.js","./azam-180.png","./azam-64.png","./azam.png","./brand/hero-scene.webp","./brand/mtaq-banner.png","./brand/sidebar-decor.webp","./favicon.svg","./fonts/NotoSans-Regular.ttf","./fonts/OFL.txt","./fonts/RptSerif-Bold.ttf","./fonts/RptSerif-LICENSE.txt","./fonts/RptSerif-Regular.ttf","./fonts/dancing-script-OFL.txt","./fonts/dancing-script.woff2","./fonts/fredoka-OFL.txt","./fonts/fredoka.woff2","./fonts/plus-jakarta-sans-OFL.txt","./fonts/plus-jakarta-sans.woff2","./index.html"];
+const CACHE='azam-app-shell-1364c8a08605a798';
+const FILES=["./assets/html2canvas.esm-QH1iLAAe.js","./assets/index-BxaupmEY.css","./assets/index-C80fU3a_.js","./assets/index.es-DniwhC6q.js","./assets/purify.es-BC5_sZzG.js","./azam-180.png","./azam-64.png","./azam.png","./brand/hero-scene.webp","./brand/mtaq-banner.png","./brand/sidebar-decor.webp","./favicon.svg","./fonts/NotoSans-Regular.ttf","./fonts/OFL.txt","./fonts/RptSerif-Bold.ttf","./fonts/RptSerif-LICENSE.txt","./fonts/RptSerif-Regular.ttf","./fonts/dancing-script-OFL.txt","./fonts/dancing-script.woff2","./fonts/fredoka-OFL.txt","./fonts/fredoka.woff2","./fonts/plus-jakarta-sans-OFL.txt","./fonts/plus-jakarta-sans.woff2","./index.html"];
 const ROOT=self.registration.scope;
 const PAGE=new URL('./index.html',ROOT).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{

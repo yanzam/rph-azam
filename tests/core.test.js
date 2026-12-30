@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {getWeeklySlots,DEFAULT_SLOTS,DEFAULT_SETTINGS,defaultImpact,applyStandards,validateSlot,weekStart,weekOf,malaysiaDate,dashboardWeek,newRecord,validateBackup} from '../src/core.js';
+import {getWeeklySlots,LEGACY_SLOTS as DEFAULT_SLOTS,DEFAULT_SETTINGS,defaultImpact,applyStandards,validateSlot,weekStart,weekOf,malaysiaDate,dashboardWeek,newRecord,validateBackup} from '../src/core.js';
 import {calendarEvents} from '../src/calendar.js';
 const rpt=JSON.parse(readFileSync(new URL('../src/data/rpt.json',import.meta.url),'utf8'));
 test('all four original RPTs have 48 weeks and explicit valid SP codes',()=>{

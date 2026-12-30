@@ -53,6 +53,6 @@ export function appendActivity(current, activity) {
  return [...lines,(numbered?next+'. ':'')+activity].join('\n');
 }
 export function activityPreset(subject) {
- const specific=subject.startsWith('sains')?'Pemerhatian dan catat dapatan.':subject==='matematik1'?'Latihan pengiraan berpandu.':subject==='tatarakyat2'?'Bincang isi buku teks dan peranan institusi atau tokoh.':'Analisis sumber sejarah dan peta.';
+ const specific=subject.startsWith('sains')?'Pemerhatian dan catat dapatan.':subject==='matematik1'?'Latihan pengiraan berpandu.':subject==='tatarakyat2'?'Bincang peranan institusi atau tokoh.':'Analisis sumber sejarah dan peta.';
  return ['Soal jawab pengetahuan sedia ada.',specific,'Latihan dan rumusan.'].map((s,i)=>(i+1)+'. '+s).join('\n');
 }

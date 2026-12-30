@@ -21,7 +21,7 @@ th{background:#edf8f6;color:#4f7b7e}td{border-color:#e2f0ed}.day-block{backgroun
 .greeting h1{font-size:clamp(25px,3vw,39px);line-height:1.17;margin:17px 0 10px;color:#085c65}
 .greeting p{font-size:14px;color:#2b686d;margin:6px 0}.greeting .progress-text{font-weight:700;margin-bottom:20px}
 .azam-portrait{position:absolute;right:6%;bottom:-2%;height:99%;max-width:42%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 14px #1d67702e);mask-image:linear-gradient(black 85%,transparent)}
-.sample-card summary{cursor:pointer;font-weight:600;color:#116970}.sample-card .paper-demo{margin:20px auto 0;width:min(77mm,100%)}.sample-card .paper-demo svg{width:100%;height:auto}
+.sample-card summary{cursor:pointer;font-weight:600;color:#116970}.sample-card .paper-demo{margin:20px auto 0;width:min(76mm,100%)}.sample-card .paper-demo svg{width:100%;height:auto}
 }
 @media screen and (max-width:650px){
 .mobile-brand .azam-logo{width:32px;height:32px;border-radius:9px;vertical-align:middle;margin-right:8px}

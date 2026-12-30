@@ -23,7 +23,7 @@ await page.locator('[data-action="complete"]').click();
 await page.locator('#save-indicator .complete').waitFor();
 let downloadPromise=page.waitForEvent('download');await page.locator('[data-action="pdf-one"]').click();let download=await downloadPromise;await download.saveAs('tmp/tests/one-card.pdf');
 const dimensions=await page.locator('#live-preview svg').evaluate(el=>({width:el.getAttribute('width'),height:el.getAttribute('height')}));
-assert.deepEqual(dimensions,{width:'77mm',height:'72mm'});
+assert.deepEqual(dimensions,{width:'76mm',height:'56mm'});
 await page.locator('[data-field="activity"]').fill('Baris panjang\n'.repeat(10));
 assert.match(await page.locator('#overflow-errors').innerText(),/melebihi/);
 await page.locator('[data-action="complete"]').click();

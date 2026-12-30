@@ -36,7 +36,7 @@ try{
  await p.locator('[data-action=preview-selected]').click();await p.locator('.preview-list .rph-header-text').first().waitFor();
  const svgResult=await p.locator('.preview-list svg.rph-card').evaluateAll(cards=>cards.map(card=>{
   const texts=[...card.querySelectorAll('.rph-header-text')].map(t=>({x:+t.getAttribute('x'),w:+t.getAttribute('textLength'),size:+t.getAttribute('font-size'),box:t.getBBox()}));
-  return {texts:texts.map(t=>({x:t.x,w:t.w,size:t.size,y:t.box.y,bottom:t.box.y+t.box.height})),fit:texts.every((t,i)=>t.x>=0&&t.x+t.w<=77&&(i===0||t.x>=texts[i-1].x+texts[i-1].w+1)&&t.box.y>=0&&t.box.y+t.box.height<=5.05)}
+  return {texts:texts.map(t=>({x:t.x,w:t.w,size:t.size,y:t.box.y,bottom:t.box.y+t.box.height})),fit:texts.every((t,i)=>t.x>=0&&t.x+t.w<=76&&(i===0||t.x>=texts[i-1].x+texts[i-1].w+1)&&t.box.y>=0&&t.box.y+t.box.height<=4.4)}
  }));
  assert.ok(svgResult.every(r=>r.fit&&r.texts.every(t=>t.size>=8*25.4/72)),JSON.stringify(svgResult));
  await p.screenshot({path:'tmp/mobile-print-header.png'});

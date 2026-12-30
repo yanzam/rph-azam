@@ -10,7 +10,7 @@ Aplikasi RPH untuk Sains Tingkatan 1 dan 3, Matematik Tingkatan 1, Sejarah Tingk
 4. Pastikan semua teks muat, kemudian **Tandakan lengkap**.
 5. Muat turun PDF atau pilih beberapa rekod untuk cetakan A4.
 
-Petak cetakan **77 mm lebar × 72 mm tinggi termasuk kepala 5 mm**. Baki 67 mm dibahagi kepada 14 baris: 3 topik/SK, 5 objektif/SP, 4 aktiviti dan 2 impak. Cetak pada skala **100% / Actual size**, tanpa Fit to page. Label kategori di sebelah kiri buku tidak termasuk dalam petak tampalan. Tarikh dicetak di luar petak untuk pengecaman.
+Petak cetakan **76 mm lebar × 56 mm tinggi termasuk kepala 4.3 mm**. Baki 51.7 mm dibahagi kepada 12 baris: 3 topik/SK, 4 objektif/SP, 3 aktiviti dan 2 impak. Lapan petak (2 × 4) muat pada setiap helaian A4. Cetak pada skala **100% / Actual size**, tanpa Fit to page. Label kategori di sebelah kiri buku tidak termasuk dalam petak tampalan. Tarikh dicetak di luar petak untuk pengecaman.
 
 Ayat impak lalai: `__ daripada 31 pelajar dapat mencapai objektif pembelajaran.` Bilangan pelajar boleh diubah mengikut kelas.
 
@@ -20,7 +20,7 @@ Rekod, jadual dan tetapan disimpan pada backend Google Sheets peribadi RPH Azam,
 
 Data kurikulum dalam `src/data/rpt.json` ditranskripsi secara automatik daripada empat DOCX asal; 48 baris bertarikh setiap subjek (44 minggu persekolahan dan empat minggu cuti penggal), 327 entri SP termasuk entri sambungan. Teks SP ialah **ringkasan dalam RPT**, bukan dakwaan petikan penuh DSKP. Kod gabungan seperti `1.2.7–1.2.8` dikekalkan. Bagi Sejarah, kod SK diperoleh daripada induk kod SP; nombor subtopik buku tidak dianggap kod SK dan tajuk SK rasmi tidak direka. Acara dalam `src/calendar.js` disemak dengan imej takwim YIK 2027. Peperiksaan calon tertentu ialah catatan sahaja.
 
-RPT Tatarakyat daripada PDF yang diberikan pemilik diselaraskan mengikut hari mengajar sebenar dan takwim YIK 2027. RPT asal tidak mempunyai nombor SK/SP; kod rujukan dalaman dijelaskan sekali pada halaman RPT dan muka depan PDF, tanpa label (ruj.) berulang pada setiap SK/SP. Bab 1–6 selesai sebelum PPT, Bab 7–12 sebelum PAT. Ulang kaji dikhaskan pada sesi PdP terakhir sebelum UP1, PPT, UP2 serta PAT. Skop UP1/UP2 ialah bab yang telah diajar, kerana sukatan khusus ujian tidak diberi. Jadual baharu menambah satu slot 30 minit sekali sahaja, diutamakan Selasa 10:00–10:30 kelas 2A jika kosong; jadual sedia ada tidak ditimpa. Jika ditukar hari Ahad–Khamis, RPT diselaraskan semula mengikut hari tersebut.
+RPT Tatarakyat daripada PDF yang diberikan pemilik diselaraskan mengikut hari mengajar sebenar dan takwim YIK 2027. RPT asal tidak mempunyai nombor SK/SP; kod rujukan dalaman dijelaskan sekali pada halaman RPT dan muka depan PDF, tanpa label (ruj.) berulang pada setiap SK/SP. Bab 1–6 selesai sebelum PPT, Bab 7–12 sebelum PAT. Ulang kaji dikhaskan pada sesi PdP terakhir sebelum UP1, PPT, UP2 serta PAT. Skop UP1/UP2 ialah bab yang telah diajar, kerana sukatan khusus ujian tidak diberi. Jadual rasmi 2027 menggantikan jadual sementara sekali sahaja, dengan 10 sesi (16 waktu), termasuk Tatarakyat kelas 2B Khamis 12:00–12:30 dan Public Speaking & Usrah kelas 2A Rabu 14:00–14:30 (jadual sahaja, tiada RPT). Rekod RPH dan bilangan pelajar sedia ada dikekalkan. Jika ditukar hari Ahad–Khamis, RPT diselaraskan semula mengikut hari tersebut.
 
 Penjanaan memilih SP pertama sebagai cadangan draf; ia tidak mendakwa semua SP minggu itu telah diajar. Guru memilih SP mengikut kemajuan sebenar. Draf yang terlalu panjang tidak boleh ditandakan lengkap atau dicetak; tiada teks dipotong secara senyap dalam PDF.
 

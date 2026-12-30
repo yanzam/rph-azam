@@ -1,7 +1,7 @@
-import {DEFAULT_SETTINGS,DEFAULT_SLOTS,seedTatarakyatSlot} from './core.js';
+import {DEFAULT_SETTINGS,DEFAULT_SLOTS,migrateTimetable2027} from './core.js';
 import {calendarEvents} from './calendar.js';
 export const KEY='rph-azam-v1';
-export function freshState(){const s={settings:structuredClone(DEFAULT_SETTINGS),slots:structuredClone(DEFAULT_SLOTS),events:structuredClone(calendarEvents),records:[],lastBackup:null};seedTatarakyatSlot(s);return s}
+export function freshState(){const s={settings:structuredClone(DEFAULT_SETTINGS),slots:structuredClone(DEFAULT_SLOTS),events:structuredClone(calendarEvents),records:[],lastBackup:null};migrateTimetable2027(s);return s}
 export function loadState(){
  const raw=localStorage.getItem(KEY);
  if(!raw)return freshState();

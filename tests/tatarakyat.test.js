@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildTatarakyatRPT} from '../src/tatarakyat.js';
-import {activeEvents,DEFAULT_SETTINGS,DEFAULT_SLOTS,seedTatarakyatSlot,getWeeklySlots,validateBackup,validateSlot,applyStandards,newRecord} from '../src/core.js';
+import {activeEvents,DEFAULT_SETTINGS,LEGACY_SLOTS as DEFAULT_SLOTS,seedTatarakyatSlot,getWeeklySlots,validateBackup,validateSlot,applyStandards,newRecord} from '../src/core.js';
 import {calendarEvents} from '../src/calendar.js';
 import {standardCatalog,standardGroups,applyCatalogStandards,activityGroups} from '../src/choices.js';
 import {freshState} from '../src/store.js';
@@ -29,7 +29,7 @@ test('New timetable introduces exactly one 30-minute session, retains original s
  const added=seedTatarakyatSlot(busy).slot;assert.notEqual(added.start,'10:00');assert.equal(validateSlot(added,busy.slots),'');assert.equal(freshState().slots.filter(s=>s.subject==='tatarakyat2').length,1);
 });
 test('Tatarakyat standards, subject-specific activities, revision and backup validation work',()=>{
- const s=freshState(),rpt=buildTatarakyatRPT(),slots=s.slots.filter(x=>x.subject==='tatarakyat2');
+ const s=freshState(),rpt=buildTatarakyatRPT(4),slots=s.slots.filter(x=>x.subject==='tatarakyat2');
  const lesson=getWeeklySlots(4,slots,s.events,[rpt])[0];assert.equal(lesson.rpt.standards.length,2);
  const r=applyStandards(newRecord(lesson,s.settings),lesson.rpt,[lesson.rpt.standards[0].id]);assert.match(r.topic,/SK 3\.1 \(ruj\.\)/);assert.match(r.objective,/SP 3\.1\.1 \(ruj\.\)/);
  const cat=standardCatalog(rpt);assert.ok(standardGroups(cat,'topic').some(g=>g.key.includes('Bab 12')));

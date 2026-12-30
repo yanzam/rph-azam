@@ -1,3 +1,4 @@
+import {migrateTimetable2027} from './core.js';
 // The server is authoritative. An authenticated device keeps an offline cache
 // and a durable outbox so edits can survive connectivity loss and reloads.
 export const API_URL = import.meta.env?.VITE_AZAM_API_URL || 'https://script.google.com/macros/s/AKfycbzTOqnVsnB2n-4oSfOV4ycBCo-Hg9KKM3QNPOdz8Z-b3bBHAvCvkgvI4iEE0i4BTG37CQ/exec';
@@ -48,8 +49,22 @@ function mergeList(base,local,remote,label){
 export function mergeSnapshots(base,local,remote){
  if(same(local,remote))return copy(local);
  if(!base||!remote)throw conflict('Penyediaan pangkalan data');
+ // The year-2027 timetable is a single deliberate replacement. Refuse
+ // a concurrent, different schedule edit rather than combining old/new slots.
+ let migratedSlots;
+ if(!base.settings.timetable2027Applied&&(local.settings.timetable2027Applied||remote.settings.timetable2027Applied)){
+  const l=local.settings.timetable2027Applied,r=remote.settings.timetable2027Applied;
+  const expected=copy(base);migrateTimetable2027(expected);
+  if(l&&r){
+   if(same(local.slots,remote.slots)||same(remote.slots,expected.slots))migratedSlots=local.slots;
+   else if(same(local.slots,expected.slots))migratedSlots=remote.slots;
+   else throw conflict('Jadual 2027 telah diubah pada peranti lain');
+  }else if(l&&!r&&same(remote.slots,base.slots))migratedSlots=local.slots;
+  else if(r&&!l&&same(local.slots,base.slots))migratedSlots=remote.slots;
+  else throw conflict('Jadual 2027 telah diubah pada peranti lain');
+ }
  const out={...remote,settings:mergeValue(base.settings,local.settings,remote.settings,'Tetapan')};
- for(const [key,label] of [['records','RPH'],['slots','Jadual'],['events','Takwim']])out[key]=mergeList(base[key],local[key],remote[key],label);
+ for(const [key,label] of [['records','RPH'],['slots','Jadual'],['events','Takwim']])out[key]=key==='slots'&&migratedSlots?copy(migratedSlots):mergeList(base[key],local[key],remote[key],label);
  // An automatic first-time slot must not overlap a concurrently added lesson or duplicate a manually added Tatarakyat slot.
  const automatic=out.slots.find(s=>s.id==='tatarakyat2-default-v1');
  if(automatic&&!base.slots.some(s=>s.id===automatic.id)){

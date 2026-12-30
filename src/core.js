@@ -1,6 +1,7 @@
 export const DAYS = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 export const SUBJECT_NAMES = {sains1:'Sains Tingkatan 1',sains3:'Sains Tingkatan 3',matematik1:'Matematik Tingkatan 1',sejarah2:'Sejarah Tingkatan 2',tatarakyat2:'Tatarakyat Tingkatan 2'};
-export const DEFAULT_SLOTS = [
+export const TIMETABLE_SUBJECT_NAMES={...SUBJECT_NAMES,psu2:'Public Speaking & Usrah'};
+export const LEGACY_SLOTS = [
   {id:'sj2a',day:0,start:'10:00',end:'10:30',className:'2A',subject:'sejarah2'},
   {id:'ss1a',day:0,start:'12:00',end:'13:00',className:'1A',subject:'sains1'},
   {id:'ss3b',day:1,start:'09:30',end:'10:30',className:'3B',subject:'sains3'},
@@ -10,6 +11,35 @@ export const DEFAULT_SLOTS = [
   {id:'sj2b',day:4,start:'10:00',end:'10:30',className:'2B',subject:'sejarah2'},
   {id:'ss3a',day:4,start:'13:30',end:'14:30',className:'3A',subject:'sains3'},
 ];
+// Official teacher timetable supplied by the owner for MTAQ 2027.
+// Adjacent 30-minute periods for the same class and subject form one session.
+export const DEFAULT_SLOTS=[
+ {id:'ss3b-2027',day:0,start:'09:00',end:'10:00',className:'3B',subject:'sains3'},
+ {id:'mm1a-2027',day:0,start:'13:00',end:'14:00',className:'1A',subject:'matematik1'},
+ {id:'sj2a-2027',day:1,start:'09:00',end:'09:30',className:'2A',subject:'sejarah2'},
+ {id:'ss1a-2027',day:1,start:'13:00',end:'14:00',className:'1A',subject:'sains1'},
+ {id:'ss1b-2027',day:2,start:'12:00',end:'13:00',className:'1B',subject:'sains1'},
+ {id:'mm1b-2027',day:3,start:'09:00',end:'10:00',className:'1B',subject:'matematik1'},
+ {id:'sj2b-2027',day:3,start:'13:30',end:'14:00',className:'2B',subject:'sejarah2'},
+ {id:'psu2a-2027',day:3,start:'14:00',end:'14:30',className:'2A',subject:'psu2'},
+ {id:'tr2b-2027',day:4,start:'12:00',end:'12:30',className:'2B',subject:'tatarakyat2'},
+ {id:'ss3a-2027',day:4,start:'13:30',end:'14:30',className:'3A',subject:'sains3'}
+];
+export const isRphSubject=subject=>Object.hasOwn(SUBJECT_NAMES,subject);
+export function migrateTimetable2027(state){
+ if(state.settings.timetable2027Applied)return false;
+ const old=state.slots;
+ const used=new Set(),reserved=new Set(DEFAULT_SLOTS.map(s=>s.id));
+ // Keep IDs only for exact unchanged sessions; never relink an existing
+ // record to a different time or class. Other records stay untouched.
+ state.slots=DEFAULT_SLOTS.map(slot=>{
+  const match=old.find(s=>!used.has(s.id)&&(!reserved.has(s.id)||s.id===slot.id)&&['day','start','end','className','subject'].every(k=>s[k]===slot[k]));
+  const id=match?.id||slot.id;used.add(id);return {...slot,id};
+ });
+ for(const {className} of state.slots)if(!Object.hasOwn(state.settings.classCounts,className))state.settings.classCounts[className]=state.settings.students||31;
+ state.settings.timetable2027Applied=true;state.settings.tatarakyatSlotSeeded=true;
+ return true;
+}
 export const DEFAULT_SETTINGS = {teacher:'Nik Muhammad Azamuddin',school:'Maahad Tahfiz Al-Quran Wal Qiraat',students:31,classCounts:{'1A':31,'1B':31,'2A':31,'2B':31,'3A':31,'3B':31},fontSize:8};
 export function isoDate(d) {return d.toISOString().slice(0,10)}
 // Calendar date in Malaysia, independent of the device/host timezone.
@@ -25,7 +55,7 @@ export function dateLabel(date,short=false) {return new Intl.DateTimeFormat('ms-
 export function dayName(date) {return DAYS[new Date(date+'T12:00:00Z').getUTCDay()]}
 export function activeEvents(date,events) {return events.filter(e=>e.start<=date&&e.end>=date)}
 export function validateSlot(slot,slots) {
-  if(!SUBJECT_NAMES[slot.subject]||!slot.className.trim()||slot.className.length>12||!/^\d\d:\d\d$/.test(slot.start)||!/^\d\d:\d\d$/.test(slot.end)||slot.end<=slot.start||slot.start>'23:59'||slot.end>'23:59'||slot.day<0||slot.day>6) return 'Lengkapkan kelas dan masa yang sah. Masa tamat mesti selepas masa mula.';
+  if(!Object.hasOwn(TIMETABLE_SUBJECT_NAMES,slot.subject)||!slot.className.trim()||slot.className.length>12||!/^\d\d:\d\d$/.test(slot.start)||!/^\d\d:\d\d$/.test(slot.end)||slot.end<=slot.start||slot.start>'23:59'||slot.end>'23:59'||slot.day<0||slot.day>6) return 'Lengkapkan kelas dan masa yang sah. Masa tamat mesti selepas masa mula.';
   if(slots.some(s=>s.id!==slot.id&&s.day===slot.day&&s.start<slot.end&&s.end>slot.start)) return 'Masa ini bertindih dengan slot lain pada hari yang sama.';
   return '';
 }
@@ -69,8 +99,9 @@ export function getWeeklySlots(week,slots,events,rpt) {
   const holiday=ev.find(e=>e.type==='holiday');
   const exam=ev.find(e=>e.type==='exam');
   // A dated calendar exam takes precedence; 31 October is revision, not PAT.
-  const kind=holiday?'holiday':exam?'exam':row?.kind==='exam'?'activity':row?.kind||'activity';
-  return {...s,date,week,events:ev,rpt:row,kind,label:holiday?.title||exam?.title||(row?.kind==='exam'?'Ulang kaji / persediaan peperiksaan':row?.topics[0]||'Di luar RPT 2027')};
+  const scheduleOnly=!isRphSubject(s.subject);
+  const kind=holiday?'holiday':exam?'exam':scheduleOnly?'schedule':row?.kind==='exam'?'activity':row?.kind||'activity';
+  return {...s,date,week,events:ev,rpt:row,kind,scheduleOnly,label:holiday?.title||exam?.title||(scheduleOnly?'Jadual sahaja · Tiada RPT':row?.kind==='exam'?'Ulang kaji / persediaan peperiksaan':row?.topics[0]||'Di luar RPT 2027')};
  });
 }
 // The dashboard always reflects the real current week, not the selected RPT week.
@@ -99,7 +130,7 @@ export function applyStandards(record,row,ids) {
   const sk=[...new Map(standards.map(s=>[s.skCode,`SK ${s.skCode}${record.subject==='tatarakyat2'?' (ruj.)':''}${s.skText?' '+s.skText:''}`])).values()];
   topic=sk.join('\n')||row.topics.join('\n');
  }
- return {...record,selected:standards.map(s=>s.id),topic,objective:standards.map(s=>`SP ${s.code}${record.subject==='tatarakyat2'?' (ruj.)':''} ${s.text}`).join('\n'),activity:record.activity||'1. Penerangan dan soal jawab.\n2. Aktiviti berpandu berdasarkan SP.\n3. Latihan pengukuhan.\n4. Semak jawapan dan rumusan.'};
+ return {...record,selected:standards.map(s=>s.id),topic,objective:standards.map(s=>`SP ${s.code}${record.subject==='tatarakyat2'?' (ruj.)':''} ${s.text}`).join('\n'),activity:record.activity||'1. Soal jawab dan penerangan.\n2. Aktiviti berpandu.\n3. Latihan dan rumusan.'};
 }
 export function validateBackup(data) {
  if(!data||data.app!=='rph-azam'||data.version!==1||!data.state||!Array.isArray(data.state.records)||!Array.isArray(data.state.slots)||!Array.isArray(data.state.events)||!data.state.settings) throw Error('Fail ini bukan sandaran RPH Azam versi 1.');
