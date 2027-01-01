@@ -1,6 +1,6 @@
 // RPT Tatarakyat Tingkatan 2 — transcribed from the owner-supplied PDF.
 // The PDF has no numeric SK/SP codes. Codes below are internal references, not official codes.
-import {weekStart,addDays,dateLabel,activeEvents,DAYS,weekOf} from './core.js';
+import {weekStart,addDays,dateLabel,activeEvents,teachingEvents,DAYS,weekOf} from './core.js';
 import {calendarEvents} from './calendar.js';
 const chapters=[
  ['Kelantan sebelum Perjanjian Persekutuan Tanah Melayu','1–3'],
@@ -77,9 +77,9 @@ const lesson=g=>{
 export function buildTatarakyatRPT(day=2){
  if(!Number.isInteger(day)||day<0||day>4)day=2;
  const all=Array.from({length:48},(_,i)=>{
-  const week=i+1,start=weekStart(week),end=addDays(start,4),date=addDays(start,day),events=activeEvents(date,calendarEvents),holiday=events.find(e=>e.type==='holiday'),exam=events.find(e=>e.type==='exam');
+  const week=i+1,start=weekStart(week),end=addDays(start,4),date=addDays(start,day),events=teachingEvents(date,calendarEvents,2),holiday=events.find(e=>e.type==='holiday'),exam=events.find(e=>e.type==='exam');
   const calendarNote=[...new Set(Array.from({length:5},(_,j)=>activeEvents(addDays(start,j),calendarEvents)).flat().map(e=>e.title))].join('; ')||'—';
-  let content=holiday?{kind:'holiday',topics:[holiday.title],standards:[],notes:['Tiada PdP pada hari jadual subjek.']}:exam?{kind:'exam',topics:[exam.title],standards:[],notes:[exam.id==='ppt'?'Sukatan: Bab 1–6 (ms. 1–35).':exam.id==='pat'?'Sukatan: Bab 7–12 (ms. 36–139).':'Skop berdasarkan bab yang telah diajar; sukatan ujian khusus tidak diberikan.']}:null;
+  let content=holiday?{kind:'holiday',topics:[holiday.title],standards:[],notes:['Tiada PdP pada hari jadual subjek.']}:exam?{kind:'exam',topics:[exam.title],standards:[],notes:[exam.id==='ppt'?'Sukatan: Bab 1–6 (ms. 1–35).':exam.id==='pat'?'Sukatan: Bab 7–12 (ms. 36–139).':exam.id.startsWith('pmru')?'Peperiksaan Tingkatan 2; sukatan dan jadual kertas PMRU tidak diberikan.':'Skop berdasarkan bab yang telah diajar; sukatan ujian khusus tidak diberikan.']}:null;
   return {week,start,end,dateLabel:`${dateLabel(start,true).replace(' 2027','')} – ${dateLabel(end,true).replace(' 2027','')}`,calendarNote,teachingDate:date,content};
  });
  const emptyWeeks=(lo,hi)=>all.filter(w=>w.week>=lo&&w.week<=hi&&!w.content);

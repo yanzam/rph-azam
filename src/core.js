@@ -54,6 +54,8 @@ export function weekOf(date) {return Math.floor((new Date(date+'T12:00:00Z')-new
 export function dateLabel(date,short=false) {return new Intl.DateTimeFormat('ms-MY',{day:'numeric',month:short?'short':'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))}
 export function dayName(date) {return DAYS[new Date(date+'T12:00:00Z').getUTCDay()]}
 export function activeEvents(date,events) {return events.filter(e=>e.start<=date&&e.end>=date)}
+export const teachingLevel=slot=>Number(String(slot.subject).match(/(\d+)$/)?.[1]||String(slot.className).match(/^(?:Tingkatan\s*)?(\d+)/i)?.[1]||0);
+export function teachingEvents(date,events,level){return activeEvents(date,events).filter(e=>e.targetLevel==null||e.targetLevel===level)}
 export function validateSlot(slot,slots) {
   if(!Object.hasOwn(TIMETABLE_SUBJECT_NAMES,slot.subject)||!slot.className.trim()||slot.className.length>12||!/^\d\d:\d\d$/.test(slot.start)||!/^\d\d:\d\d$/.test(slot.end)||slot.end<=slot.start||slot.start>'23:59'||slot.end>'23:59'||slot.day<0||slot.day>6) return 'Lengkapkan kelas dan masa yang sah. Masa tamat mesti selepas masa mula.';
   if(slots.some(s=>s.id!==slot.id&&s.day===slot.day&&s.start<slot.end&&s.end>slot.start)) return 'Masa ini bertindih dengan slot lain pada hari yang sama.';
@@ -94,7 +96,7 @@ export function removeClass(state,name){
 }
 export function getWeeklySlots(week,slots,events,rpt) {
  return [...slots].sort((a,b)=>a.day-b.day||a.start.localeCompare(b.start)).map(s=>{
-  const date=addDays(weekStart(week),s.day),ev=activeEvents(date,events);
+  const date=addDays(weekStart(week),s.day),ev=teachingEvents(date,events,teachingLevel(s));
   const row=rpt.find(r=>r.id===s.subject)?.weeks.find(w=>w.week===week);
   const holiday=ev.find(e=>e.type==='holiday');
   const exam=ev.find(e=>e.type==='exam');
@@ -125,7 +127,7 @@ export function applyStandards(record,row,ids) {
  if(history) {
   // The RPT gives textbook subtopics; preserve their labels, append numeric SK from explicit SP.
   const sk=[...new Set(standards.map(s=>s.skCode))];
-  topic=[row.topics.at(-1),sk.length?'SK '+sk.join(', '):''].filter(Boolean).join('\n');
+  topic=[...new Set(standards.map(s=>s.sourceTopic||row.topics.at(-1))),sk.length?'SK '+sk.join(', '):''].filter(Boolean).join('\n');
  } else {
   const sk=[...new Map(standards.map(s=>[s.skCode,`SK ${s.skCode}${record.subject==='tatarakyat2'?' (ruj.)':''}${s.skText?' '+s.skText:''}`])).values()];
   topic=sk.join('\n')||row.topics.join('\n');
@@ -145,7 +147,7 @@ export function validateBackup(data) {
   ids.add(r.id);
  }
  for(const sl of s.slots) if(!sl||typeof sl.id!=='string'||typeof sl.className!=='string'||!Number.isInteger(sl.day)||validateSlot(sl,[])||!time.test(sl.start)||!time.test(sl.end)) throw Error('Jadual dalam sandaran tidak sah.');
- for(const e of s.events) if(!e||typeof e.id!=='string'||typeof e.title!=='string'||e.title.length>1000||!realDate(e.start)||!realDate(e.end)||e.start>e.end||!['holiday','exam','note'].includes(e.type)) throw Error('Takwim dalam sandaran tidak sah.');
+ for(const e of s.events) if(!e||typeof e.id!=='string'||typeof e.title!=='string'||e.title.length>1000||!realDate(e.start)||!realDate(e.end)||e.start>e.end||!['holiday','exam','note'].includes(e.type)||(e.targetLevel!=null&&(!Number.isInteger(e.targetLevel)||e.targetLevel<1||e.targetLevel>6))) throw Error('Takwim dalam sandaran tidak sah.');
  if(typeof s.settings.teacher!=='string'||typeof s.settings.school!=='string'||!Number.isInteger(s.settings.students)||s.settings.students<1||s.settings.students>100||!s.settings.classCounts||typeof s.settings.classCounts!=='object') throw Error('Tetapan dalam sandaran tidak sah.');
  for(const n of Object.values(s.settings.classCounts)) if(!Number.isInteger(n)||n<1||n>100) throw Error('Bilangan pelajar dalam sandaran tidak sah.');
  return structuredClone(s);

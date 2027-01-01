@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {buildRptDocument,filterRptWeeks,rptNotes,rptExtraNotes} from '../src/rpt-document.js';
 import {buildTatarakyatRPT} from '../src/tatarakyat.js';
-const data=[...JSON.parse(fs.readFileSync('src/data/rpt.json','utf8')),buildTatarakyatRPT(2)];
+import {alignPmruRPT} from '../src/pmru.js';
+const data=[...JSON.parse(fs.readFileSync('src/data/rpt.json','utf8')).map(alignPmruRPT),buildTatarakyatRPT(4)];
 const b64=p=>fs.readFileSync(p).toString('base64');
 const assets={regular:b64('public/fonts/RptSerif-Regular.ttf'),bold:b64('public/fonts/RptSerif-Bold.ttf'),banner:'data:image/png;base64,'+b64('public/brand/mtaq-banner.png')};
 test('all five full RPTs and selected week PDFs have A4 portrait cover, complete week rows and same preview',()=>{

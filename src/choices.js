@@ -4,7 +4,7 @@ export function standardCatalog(subject) {
  return (subject?.weeks || []).flatMap(row => row.standards.map(standard => {
   const topics = row.topics || [];
   const topic = subject.id === 'sejarah2'
-   ? topics.at(-1) || 'Topik RPT'
+   ? standard.sourceTopic || topics.at(-1) || 'Topik RPT'
    : subject.id==='tatarakyat2' ? (topics[0]+' · '+standard.skText)
    : topics.find(t => t.startsWith(standard.skCode + ' ')) || [standard.skCode, standard.skText].filter(Boolean).join(' ');
   return {...standard, week:row.week, topic};

@@ -1,7 +1,7 @@
 // Transcribed from the supplied Takwim Persekolahan dan Peperiksaan YIK 2027.
 // Candidate-only examinations stay as notes; they do not cancel every class.
 import {weekOf,weekStart,addDays} from './core.js';
-const event = (id, start, end, title, type = 'holiday') => ({id, start:`2027-${start}`, end:`2027-${end}`, title, type, source:'Takwim YIK 2027'});
+const event = (id, start, end, title, type = 'holiday', targetLevel) => ({id, start:`2027-${start}`, end:`2027-${end}`, title, type, source:'Takwim YIK 2027',...(targetLevel?{targetLevel}:{})});
 export const calendarEvents = [
   event('newyear','01-03','01-03','Cuti awal persekolahan'),
   event('cny','02-06','02-11','Tahun Baru Cina / cuti perayaan'),
@@ -30,11 +30,12 @@ export const calendarEvents = [
   event('riadhi','04-05','04-07','Mahrajan Riadhi Zon','note'),
   event('ilminegeri','04-12','04-15','Mahrajan Ilmi Negeri','note'),
   event('tarbawi','06-23','06-26','Mukhayyam Tarbawi','note'),
-  event('pmru1','07-19','07-22','Percubaan PMRU — calon terlibat','note'),
-  event('pmru2','07-25','07-28','Percubaan PMRU — calon terlibat','note'),
+  event('pmru1','07-19','07-22','Percubaan PMRU — Tingkatan 2','exam',2),
+  event('pmru2','07-25','07-28','Percubaan PMRU — Tingkatan 2','exam',2),
   event('kessuma','08-17','08-18','KESSUMA — murid terlibat','note'),
-  event('pmru3','09-13','09-15','Peperiksaan PMRU / UBQ SMTQ — calon terlibat','note'),
-  event('pmru4','09-19','09-23','Peperiksaan bertulis PMRU — calon terlibat','note'),
+  event('pmru3','09-13','09-15','Peperiksaan PMRU — Tingkatan 2','exam',2),
+  event('ubq-smtq','09-13','09-15','UBQ SMTQ — calon terlibat','note'),
+  event('pmru4','09-19','09-23','Peperiksaan bertulis PMRU — Tingkatan 2','exam',2),
   event('miismam','09-26','09-27','MIISMAM — murid terlibat','note'),
 ];
 
@@ -45,6 +46,20 @@ export function migrateOpeningHoliday(state){
  if(!legacy)return false;
  legacy.start='2027-01-03';
  return true;
+}
+// Correct the four original PMRU notes without restoring deleted events or
+// overwriting the teacher's other calendar changes.
+export function migratePmruCalendar(state){
+ const oldTitles={pmru1:'Percubaan PMRU — calon terlibat',pmru2:'Percubaan PMRU — calon terlibat',pmru3:'Peperiksaan PMRU / UBQ SMTQ — calon terlibat',pmru4:'Peperiksaan bertulis PMRU — calon terlibat'};
+ let changed=false;
+ for(const [id,title] of Object.entries(oldTitles)){
+  const e=state.events.find(x=>x.id===id&&x.type==='note'&&x.title===title);
+  if(!e)continue;
+  const official=calendarEvents.find(x=>x.id===id);
+  e.title=official.title;e.type='exam';e.targetLevel=2;changed=true;
+  if(id==='pmru3'&&!state.events.some(x=>x.id==='ubq-smtq'))state.events.push({...calendarEvents.find(x=>x.id==='ubq-smtq'),start:e.start,end:e.end});
+ }
+ return changed;
 }
 // KPM Kumpulan A, Lampiran A of Kalendar Akademik Tahun 2027:
 // https://www.moe.gov.my/kalendar-akademik-semasa
